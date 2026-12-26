@@ -78,6 +78,269 @@ const DEFAULT_CUISINES = {
   Japanese: 3
 };
 
+const COOKING_APPLIANCES = [
+  "Air Fryer",
+  "Slow Cooker",
+  "Instant Pot",
+  "Rice Cooker",
+  "Sous Vide",
+  "Grill",
+  "Smoker",
+  "Microwave",
+  "Toaster"
+];
+
+const COOKWARE_AND_PREP = [
+  "Wok",
+  "Dutch Oven",
+  "Cast Iron Skillet",
+  "Blender",
+  "Food Processor",
+  "Stand Mixer",
+  "Immersion Blender",
+  "Mandoline",
+  "Pizza Stone"
+];
+
+const ApplianceArtwork = ({ name, isSelected, isIgniting, onIgniteEnd }) => {
+  const baseFill = isSelected ? "#A7F3D0" : "#E7E5E4";
+  const accentFill = isSelected ? "#059669" : "#78716C";
+  const stroke = isSelected ? "#065F46" : "#44403C";
+
+  const renderActiveState = () => {
+    switch (name) {
+      case "Wok":
+        return (
+          <g className="pc-flame-ignite">
+            <path
+              d="M16 44C16 40.5 18.4 38.5 19.6 36.5C20.8 38.2 21.8 39 22.3 39C22.9 36.8 24 35.5 24 35.5C25.5 37.5 26.2 38.5 26.4 39.2C27.5 38.4 28.4 37.5 28.6 36.8C30.4 38.8 32 40.8 32 44Z"
+              fill="#EA580C"
+            />
+            <path
+              d="M21 44C21 41.8 22.7 40.2 24 38.8C25.3 40.2 27 41.8 27 44Z"
+              fill="#FBBF24"
+            />
+          </g>
+        );
+      case "Cast Iron Skillet":
+      case "Grill":
+      case "Smoker":
+        return (
+          <g className="pc-flame-ignite">
+            <path
+              d="M17 44.5C17 41.8 19.5 39.8 24 39.8C28.5 39.8 31 41.8 31 44.5Z"
+              fill="#EA580C"
+            />
+          </g>
+        );
+      case "Air Fryer":
+      case "Toaster":
+        return (
+          <g className="pc-appliance-layer" data-active={isSelected ? "true" : "false"}>
+            <circle cx="33" cy="14" r="2.2" fill="#10B981" />
+          </g>
+        );
+      case "Blender":
+      case "Stand Mixer":
+      case "Food Processor":
+      case "Immersion Blender":
+        return (
+          <g className="pc-appliance-layer" data-active={isSelected ? "true" : "false"}>
+            <path
+              d="M15 18L33 26"
+              stroke="#10B981"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="pc-stroke-draw"
+            />
+          </g>
+        );
+      case "Instant Pot":
+      case "Slow Cooker":
+      case "Rice Cooker":
+      case "Dutch Oven":
+      case "Sous Vide":
+        return (
+          <g className="pc-appliance-layer" data-active={isSelected ? "true" : "false"}>
+            <path
+              d="M18 9C18 6.5 20 5.5 20 4M24 8.5C24 6 26 5 26 3.5"
+              stroke="#10B981"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              fill="none"
+              className="pc-stroke-draw"
+            />
+          </g>
+        );
+      default:
+        return (
+          <g className="pc-appliance-layer" data-active={isSelected ? "true" : "false"}>
+            <circle cx="24" cy="41" r="2.2" fill="#10B981" />
+          </g>
+        );
+    }
+  };
+
+  const art = {
+    "Air Fryer": (
+      <>
+        <rect x="11" y="6" width="26" height="36" rx="5" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <rect x="15" y="11" width="18" height="11" rx="2.5" fill={accentFill} />
+        <rect x="15" y="27" width="18" height="10" rx="2.5" fill="#FFFFFF" fillOpacity="0.65" stroke={stroke} strokeWidth="1.6" />
+        <line x1="19" y1="32" x2="29" y2="32" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
+      </>
+    ),
+    Blender: (
+      <>
+        <path d="M15 8H33L30 29H18L15 8Z" fill={baseFill} stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M32 12H38C38 19 34 22 31 22" fill="none" stroke={accentFill} strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="15" y="29" width="18" height="12" rx="3" fill={accentFill} stroke={stroke} strokeWidth="2" />
+      </>
+    ),
+    "Slow Cooker": (
+      <>
+        <ellipse cx="24" cy="28" rx="15" ry="11" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <path d="M9 26C9 17 16 12 24 12C32 12 39 17 39 26Z" fill={accentFill} stroke={stroke} strokeWidth="2" />
+        <circle cx="24" cy="10" r="3" fill={stroke} />
+        <path d="M6 27H9M39 27H42" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+      </>
+    ),
+    "Instant Pot": (
+      <>
+        <rect x="12" y="14" width="24" height="27" rx="7" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <path d="M11 17C11 10 17 7 24 7C31 7 37 10 37 17Z" fill={accentFill} stroke={stroke} strokeWidth="2" />
+        <rect x="21" y="4" width="6" height="4" rx="1.5" fill={stroke} />
+        <rect x="17" y="24" width="14" height="9" rx="2" fill="#FFFFFF" fillOpacity="0.7" stroke={stroke} strokeWidth="1.5" />
+      </>
+    ),
+    "Food Processor": (
+      <>
+        <rect x="12" y="31" width="24" height="10" rx="3" fill={accentFill} stroke={stroke} strokeWidth="2" />
+        <path d="M13 15H35L33 31H15L13 15Z" fill={baseFill} stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
+        <rect x="19" y="9" width="10" height="6" rx="2" fill={stroke} />
+        <path d="M35 18H40V27H34" fill="none" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" />
+      </>
+    ),
+    Wok: (
+      <>
+        <path d="M6 21C6 33 14 39 24 39C34 39 42 33 42 21Z" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <path d="M6 21H42" stroke={accentFill} strokeWidth="4" strokeLinecap="round" />
+        <line x1="39" y1="21" x2="46" y2="15" stroke={accentFill} strokeWidth="3.5" strokeLinecap="round" />
+      </>
+    ),
+    "Stand Mixer": (
+      <>
+        <path d="M11 38H37V34H11V38ZM29 8H35V34H29V8ZM14 14H33V20H19L14 14Z" fill={accentFill} stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M13 23C13 30 18 34 24 34C30 34 35 30 35 23Z" fill={baseFill} stroke={stroke} strokeWidth="2" />
+      </>
+    ),
+    "Dutch Oven": (
+      <>
+        <rect x="9" y="20" width="30" height="19" rx="6" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <path d="M10 21C10 15 16 12 24 12C32 12 38 15 38 21Z" fill={accentFill} stroke={stroke} strokeWidth="2" />
+        <circle cx="24" cy="10" r="3" fill={stroke} />
+        <path d="M5 24H9M39 24H43" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" />
+      </>
+    ),
+    "Cast Iron Skillet": (
+      <>
+        <ellipse cx="21" cy="27" rx="13" ry="11" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <ellipse cx="21" cy="27" rx="8" ry="6" fill={accentFill} fillOpacity="0.45" />
+        <line x1="33" y1="25" x2="44" y2="18" stroke={accentFill} strokeWidth="4.5" strokeLinecap="round" />
+      </>
+    ),
+    "Rice Cooker": (
+      <>
+        <rect x="11" y="16" width="26" height="24" rx="7" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <path d="M12 18C12 12 17 9 24 9C31 9 36 12 36 18Z" fill={accentFill} stroke={stroke} strokeWidth="2" />
+        <rect x="19" y="31" width="10" height="4" rx="1.5" fill={accentFill} />
+      </>
+    ),
+    "Sous Vide": (
+      <>
+        <rect x="18" y="8" width="12" height="28" rx="5" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <rect x="16" y="12" width="16" height="9" rx="2.5" fill={accentFill} />
+        <path d="M20 36L24 42L28 36" fill={accentFill} stroke={stroke} strokeWidth="1.8" strokeLinejoin="round" />
+      </>
+    ),
+    Grill: (
+      <>
+        <path d="M10 23H38C38 32 32 37 24 37C16 37 10 32 10 23Z" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <path d="M11 21C11 13 17 9 24 9C31 9 37 13 37 21Z" fill={accentFill} stroke={stroke} strokeWidth="2" />
+        <path d="M17 37L14 43M31 37L34 43M24 37V43" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" />
+      </>
+    ),
+    Smoker: (
+      <>
+        <rect x="13" y="10" width="22" height="28" rx="4" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <rect x="13" y="10" width="22" height="7" rx="2" fill={accentFill} />
+        <line x1="17" y1="24" x2="31" y2="24" stroke={stroke} strokeWidth="2" />
+        <line x1="17" y1="30" x2="31" y2="30" stroke={stroke} strokeWidth="2" />
+        <path d="M16 38L14 43M32 38L34 43" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" />
+      </>
+    ),
+    Microwave: (
+      <>
+        <rect x="7" y="12" width="34" height="24" rx="4" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <rect x="11" y="16" width="18" height="16" rx="2" fill="#FFFFFF" fillOpacity="0.65" stroke={stroke} strokeWidth="1.6" />
+        <rect x="32" y="17" width="6" height="6" rx="1.5" fill={accentFill} />
+        <circle cx="35" cy="29" r="2.2" fill={accentFill} />
+      </>
+    ),
+    Toaster: (
+      <>
+        <rect x="9" y="17" width="30" height="21" rx="5" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <path d="M16 17V11C16 9.5 20 9.5 20 11V17M28 17V11C28 9.5 32 9.5 32 11V17" fill="none" stroke={accentFill} strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="33" y="25" width="3" height="7" rx="1" fill={accentFill} />
+      </>
+    ),
+    "Immersion Blender": (
+      <>
+        <rect x="19" y="6" width="10" height="20" rx="4" fill={accentFill} stroke={stroke} strokeWidth="2" />
+        <path d="M21 26H27L30 41H18L21 26Z" fill={baseFill} stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
+      </>
+    ),
+    Mandoline: (
+      <>
+        <rect x="10" y="11" width="28" height="26" rx="5" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <rect x="17" y="17" width="14" height="14" rx="2" fill={accentFill} fillOpacity="0.35" stroke={stroke} strokeWidth="1.8" />
+        <line x1="20" y1="24" x2="28" y2="24" stroke={accentFill} strokeWidth="2.5" strokeLinecap="round" />
+      </>
+    ),
+    "Pizza Stone": (
+      <>
+        <ellipse cx="24" cy="25" rx="17" ry="11" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+        <ellipse cx="24" cy="24" rx="12" ry="7" fill={accentFill} fillOpacity="0.3" />
+        <circle cx="20" cy="23" r="2" fill={accentFill} />
+        <circle cx="29" cy="25" r="2.2" fill={accentFill} />
+        <circle cx="24" cy="27" r="1.8" fill={accentFill} />
+      </>
+    )
+  };
+
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      className="w-10 h-10 shrink-0 overflow-visible"
+      aria-hidden="true"
+    >
+      <g
+        data-active={isSelected ? "true" : "false"}
+        data-ignite={isSelected && isIgniting ? "true" : "false"}
+        onAnimationEnd={onIgniteEnd}
+      >
+        {art[name] || (
+          <>
+            <rect x="10" y="18" width="28" height="20" rx="5" fill={baseFill} stroke={stroke} strokeWidth="2.2" />
+            <path d="M12 19C12 13 18 11 24 11C30 11 36 13 36 19Z" fill={accentFill} />
+          </>
+        )}
+        {renderActiveState()}
+      </g>
+    </svg>
+  );
+};
+
 const OnboardingModal = ({
   isOpen,
   onClose,
@@ -230,6 +493,8 @@ const OnboardingModal = ({
     onClose();
   };
 
+  const [ignitingEquipment, setIgnitingEquipment] = useState(null);
+
   const handleRequestClose = () => {
     if (changedSummary.length > 0) {
       setShowDiscardConfirm(true);
@@ -325,32 +590,13 @@ const OnboardingModal = ({
     ]
   };
 
-  const toggleSelection = (list, setList, item) => {
-    setList((prev) =>
-      prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
-    );
-  };
-
-  const EQUIPMENT_ICONS = {
-    "Air Fryer": Wind,
-    Blender: Blend,
-    "Slow Cooker": Timer,
-    "Instant Pot": Gauge,
-    "Food Processor": Cog,
-    Wok: Flame,
-    "Stand Mixer": Utensils,
-    "Dutch Oven": CookingPot,
-    "Cast Iron Skillet": Flame,
-    "Rice Cooker": Soup,
-    "Sous Vide": Thermometer,
-    Grill: Flame,
-    Smoker: Wind,
-    Microwave: Zap,
-    Toaster: Zap,
-    "Immersion Blender": Blend,
-    Mandoline: Slice,
-    "Pizza Stone": CircleDot
-  };
+  const toggleEquipment = (item) => {
+ setSelectedEquipment((prev) => {
+ const willSelect = !prev.includes(item);
+ setIgnitingEquipment(willSelect ? item : null);
+ return willSelect ? [...prev, item] : prev.filter((i) => i !== item);
+ });
+ };
 
   const handleCycleCuisine = (cuisine) => {
     setCuisinePreferences((prev) => {
@@ -657,37 +903,78 @@ const OnboardingModal = ({
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-                  {equipmentList.map((eq) => {
-                    const Icon = EQUIPMENT_ICONS[eq] || CookingPot;
-                    const isSelected = selectedEquipment.includes(eq);
-                    return (
-                      <button
-                        key={eq}
-                        type="button"
-                        onClick={() => toggleSelection(selectedEquipment, setSelectedEquipment, eq)}
-                        className={`relative min-h-[76px] p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-1.5 text-center transition-all active:scale-95 cursor-pointer ${
-                          isSelected
-                            ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200"
-                            : "bg-stone-50 dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800"
-                        }`}
-                      >
-                        {isSelected && (
-                          <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center">
-                            <Check className="w-2.5 h-2.5" />
-                          </span>
-                        )}
-                        <Icon
-                          className={`w-5 h-5 shrink-0 ${
-                            isSelected
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-stone-400 dark:text-zinc-500"
-                          }`}
-                        />
-                        <span className="text-[11px] font-bold leading-tight">{eq}</span>
-                      </button>
-                    );
-                  })}
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-bold text-stone-400 dark:text-zinc-500 uppercase tracking-wider">
+                      Cooking Appliances
+                    </p>
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                      {COOKING_APPLIANCES.map((eq) => {
+                        const isSelected = selectedEquipment.includes(eq);
+                        return (
+                          <button
+                            key={eq}
+                            type="button"
+                            onClick={() => toggleEquipment(eq)}
+                            className={`relative min-h-[88px] p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-1.5 text-center transition-all active:scale-95 cursor-pointer ${
+                              isSelected
+                                ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200"
+                                : "bg-stone-50 dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                            }`}
+                          >
+                            {isSelected && (
+                              <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                                <Check className="w-2.5 h-2.5" />
+                              </span>
+                            )}
+                            <ApplianceArtwork
+                              name={eq}
+                              isSelected={isSelected}
+                              isIgniting={ignitingEquipment === eq}
+                              onIgniteEnd={() => setIgnitingEquipment(prev => (prev === eq ? null : prev))}
+                            />
+                            <span className="text-[11px] font-bold leading-tight">{eq}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-bold text-stone-400 dark:text-zinc-500 uppercase tracking-wider">
+                      Cookware & Prep Tools
+                    </p>
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                      {COOKWARE_AND_PREP.map((eq) => {
+                        const isSelected = selectedEquipment.includes(eq);
+                        return (
+                          <button
+                            key={eq}
+                            type="button"
+                            onClick={() => toggleEquipment(eq)}
+                            className={`relative min-h-[88px] p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-1.5 text-center transition-all active:scale-95 cursor-pointer ${
+                              isSelected
+                                ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200"
+                                : "bg-stone-50 dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                            }`}
+                          >
+                            {isSelected && (
+                              <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                                <Check className="w-2.5 h-2.5" />
+                              </span>
+                            )}
+                            <ApplianceArtwork
+                              name={eq}
+                              isSelected={isSelected}
+                              isIgniting={ignitingEquipment === eq}
+                              onIgniteEnd={() => setIgnitingEquipment(prev => (prev === eq ? null : prev))}
+                            />
+                            <span className="text-[11px] font-bold leading-tight">{eq}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
