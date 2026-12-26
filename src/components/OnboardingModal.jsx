@@ -7,7 +7,23 @@ import {
   CheckCircle,
   Plus,
   X,
-  AlertTriangle
+  AlertTriangle,
+  Check,
+  Star,
+  Ban,
+  Wind,
+  Blend,
+  Timer,
+  Gauge,
+  Cog,
+  Flame,
+  CookingPot,
+  Soup,
+  Thermometer,
+  Zap,
+  Utensils,
+  Slice,
+  CircleDot
 } from "lucide-react";
 import { resizeImage } from "../utils/formatters";
 
@@ -315,8 +331,33 @@ const OnboardingModal = ({
     );
   };
 
-  const handleCuisineWeightChange = (cuisine, val) => {
-    setCuisinePreferences((prev) => ({ ...prev, [cuisine]: parseInt(val, 10) }));
+  const EQUIPMENT_ICONS = {
+    "Air Fryer": Wind,
+    Blender: Blend,
+    "Slow Cooker": Timer,
+    "Instant Pot": Gauge,
+    "Food Processor": Cog,
+    Wok: Flame,
+    "Stand Mixer": Utensils,
+    "Dutch Oven": CookingPot,
+    "Cast Iron Skillet": Flame,
+    "Rice Cooker": Soup,
+    "Sous Vide": Thermometer,
+    Grill: Flame,
+    Smoker: Wind,
+    Microwave: Zap,
+    Toaster: Zap,
+    "Immersion Blender": Blend,
+    Mandoline: Slice,
+    "Pizza Stone": CircleDot
+  };
+
+  const handleCycleCuisine = (cuisine) => {
+    setCuisinePreferences((prev) => {
+      const current = prev[cuisine] ?? 3;
+      const next = current >= 5 ? 1 : current === 1 ? 3 : 5;
+      return { ...prev, [cuisine]: next };
+    });
   };
 
   const handleToggleStaple = (stapleItem) => {
@@ -616,21 +657,37 @@ const OnboardingModal = ({
                     </span>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {equipmentList.map((eq) => (
-                    <button
-                      key={eq}
-                      type="button"
-                      onClick={() => toggleSelection(selectedEquipment, setSelectedEquipment, eq)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all active:scale-95 cursor-pointer ${
-                        selectedEquipment.includes(eq)
-                          ? "bg-emerald-600 text-white border-emerald-600"
-                          : "bg-stone-50 dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 border-stone-200 dark:border-zinc-700 hover:bg-stone-100 dark:hover:bg-zinc-800"
-                      }`}
-                    >
-                      {eq}
-                    </button>
-                  ))}
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                  {equipmentList.map((eq) => {
+                    const Icon = EQUIPMENT_ICONS[eq] || CookingPot;
+                    const isSelected = selectedEquipment.includes(eq);
+                    return (
+                      <button
+                        key={eq}
+                        type="button"
+                        onClick={() => toggleSelection(selectedEquipment, setSelectedEquipment, eq)}
+                        className={`relative min-h-[76px] p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-1.5 text-center transition-all active:scale-95 cursor-pointer ${
+                          isSelected
+                            ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200"
+                            : "bg-stone-50 dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                        }`}
+                      >
+                        {isSelected && (
+                          <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                            <Check className="w-2.5 h-2.5" />
+                          </span>
+                        )}
+                        <Icon
+                          className={`w-5 h-5 shrink-0 ${
+                            isSelected
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-stone-400 dark:text-zinc-500"
+                          }`}
+                        />
+                        <span className="text-[11px] font-bold leading-tight">{eq}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -647,50 +704,79 @@ const OnboardingModal = ({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-stone-500 dark:text-zinc-400 uppercase mb-2">
-                  Dietary Preferences & Allergies
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {dietsList.map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => toggleSelection(selectedDiets, setSelectedDiets, d)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all active:scale-95 cursor-pointer ${
-                        selectedDiets.includes(d)
-                          ? "bg-emerald-600 text-white border-emerald-600"
-                          : "bg-stone-50 dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 border-stone-200 dark:border-zinc-700 hover:bg-stone-100 dark:hover:bg-zinc-800"
-                      }`}
-                    >
-                      {d}
-                    </button>
-                  ))}
+                <div className="flex justify-between items-center mb-2">
+                  <label className="text-[10px] font-bold text-stone-500 dark:text-zinc-400 uppercase">
+                    Dietary Preferences & Allergies
+                  </label>
+                  {selectedDiets.length > 0 && (
+                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                      {selectedDiets.length} selected
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {dietsList.map((d) => {
+                    const isSelected = selectedDiets.includes(d);
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => toggleSelection(selectedDiets, setSelectedDiets, d)}
+                        className={`h-11 px-3 rounded-xl border flex items-center justify-between gap-2 text-left transition-all active:scale-95 cursor-pointer ${
+                          isSelected
+                            ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200"
+                            : "bg-stone-50 dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                        }`}
+                      >
+                        <span className="text-xs font-bold truncate">{d}</span>
+                        <span
+                          className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected
+                              ? "bg-emerald-600 border-emerald-600 text-white"
+                              : "border-stone-300 dark:border-zinc-600"
+                          }`}
+                        >
+                          {isSelected && <Check className="w-2.5 h-2.5" />}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="space-y-2.5 bg-stone-50 dark:bg-zinc-900 p-3.5 rounded-2xl border border-stone-200 dark:border-zinc-800">
-                <label className="block text-[10px] font-bold text-stone-500 dark:text-zinc-400 uppercase">
-                  Cuisine Match Weighting (1 - 5)
-                </label>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-                  {Object.keys(cuisinePreferences).map((cuisine) => (
-                    <div key={cuisine} className="space-y-0.5">
-                      <div className="flex justify-between text-[11px] font-bold text-stone-700 dark:text-zinc-200">
-                        <span>{cuisine}</span>
-                        <span className="text-emerald-700 dark:text-emerald-400 font-mono">
-                          {cuisinePreferences[cuisine]}/5
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="1"
-                        max="5"
-                        value={cuisinePreferences[cuisine]}
-                        onChange={(e) => handleCuisineWeightChange(cuisine, e.target.value)}
-                        className="w-full accent-emerald-600 h-1 bg-stone-200 dark:bg-zinc-700 rounded-lg cursor-pointer"
-                      />
-                    </div>
-                  ))}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[10px] font-bold text-stone-500 dark:text-zinc-400 uppercase">
+                    Cuisine Preferences
+                  </label>
+                  <span className="text-[10px] text-stone-400 dark:text-zinc-500">
+                    Tap once to love, twice to skip
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {Object.keys(cuisinePreferences).map((cuisine) => {
+                    const weight = cuisinePreferences[cuisine] ?? 3;
+                    const isLoved = weight >= 5;
+                    const isSkipped = weight <= 1;
+                    return (
+                      <button
+                        key={cuisine}
+                        type="button"
+                        onClick={() => handleCycleCuisine(cuisine)}
+                        className={`h-11 px-2.5 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer ${
+                          isLoved
+                            ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200"
+                            : isSkipped
+                            ? "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 line-through"
+                            : "bg-stone-50 dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                        }`}
+                      >
+                        {isLoved && <Star className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0 fill-current" />}
+                        {isSkipped && <Ban className="w-3 h-3 text-rose-500 shrink-0" />}
+                        <span className="truncate">{cuisine}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
