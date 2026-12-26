@@ -1,4 +1,110 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Global Dark Mode Baseline + WCAG AA Contrast Floor */
+html.dark {
+  color-scheme: dark;
+  background-color: #0B0B0C;
+  color: #F4F4F5;
+}
+
+/* Surfaces */
+html.dark .bg-white {
+  background-color: #161618 !important;
+}
+html.dark .bg-gray-50,
+html.dark .bg-stone-50 {
+  background-color: #0B0B0C !important;
+}
+html.dark .bg-gray-100,
+html.dark .bg-stone-100 {
+  background-color: #202024 !important;
+}
+html.dark .bg-gray-200,
+html.dark .bg-stone-200 {
+  background-color: #2A2A2E !important;
+}
+
+/* Text (All >= 6:1 contrast against #161618 and #0B0B0C) */
+html.dark .text-gray-900,
+html.dark .text-stone-900,
+html.dark .text-black {
+  color: #F4F4F5 !important;
+}
+html.dark .text-gray-800,
+html.dark .text-stone-800 {
+  color: #E4E4E7 !important;
+}
+html.dark .text-gray-700,
+html.dark .text-stone-700 {
+  color: #D4D4D8 !important;
+}
+html.dark .text-gray-600,
+html.dark .text-stone-600,
+html.dark .text-gray-500,
+html.dark .text-stone-500,
+html.dark .text-gray-400,
+html.dark .text-stone-400 {
+  color: #A1A1AA !important;
+}
+
+/* Borders & Dividers */
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-stone-100,
+html.dark .border-stone-200 {
+  border-color: #27272A !important;
+}
+html.dark .border-gray-300,
+html.dark .border-stone-300 {
+  border-color: #3F3F46 !important;
+}
+
+/* Form Controls */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea,
+html.dark select {
+  background-color: #0B0B0C !important;
+  color: #F4F4F5 !important;
+  border-color: #3F3F46 !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #A1A1AA !important;
+}
+
+/* Tinted Light-Mode Badges (keep legible in dark mode) */
+html.dark .bg-indigo-50,
+html.dark .bg-purple-50,
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+html.dark .text-indigo-600,
+html.dark .text-indigo-700,
+html.dark .text-emerald-600,
+html.dark .text-emerald-700 {
+  color: #34D399 !important;
+}
+html.dark .bg-amber-50,
+html.dark .bg-orange-50 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-orange-600,
+html.dark .text-orange-700 {
+  color: #FBBF24 !important;
+}
+html.dark .bg-red-50,
+html.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14) !important;
+}
+html.dark .text-red-600,
+html.dark .text-red-700,
+html.dark .text-rose-600,
+html.dark .text-rose-700 {
+  color: #FB7185 !important;
+}
 
 /* Hide scrollbar for clean mobile UI */
 .scrollbar-hide::-webkit-scrollbar { display: none; }

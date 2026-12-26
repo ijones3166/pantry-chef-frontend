@@ -76,7 +76,7 @@ const useSponsorAnalytics = (db, appId) => {
 // =================================================================================
 const AdvancedAdminReporting = ({ db, appId }) => {
   const [tokenUsage, setTokenUsage] = useState(0);
-  const [arbitrageSavings, setArbitrageSavings] = useState(1420);
+  const [arbitrageSavings, setArbitrageSavings] = useState(0);
 
   useEffect(() => {
     if (!db) return;

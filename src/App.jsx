@@ -96,6 +96,7 @@ import {
   MapPin,
   Medal,
   Minus,
+  Moon,
   Package,
   Pin,
   Play,
@@ -218,6 +219,7 @@ if (firebaseConfig) { app = !getApps().length ? initializeApp(firebaseConfig) : 
 const storage = getStorage(app);
 const initialAuthToken = typeof __initial_auth_token !== "undefined" ? __initial_auth_token : null;
 const activeModel = "gemini-3.7-flash";
+const isDemoSessionId = (id) => typeof id === "string" && id.startsWith("demo_");
 
 // =================================================================================
 // 3. UTILITY FUNCTIONS & MOCK DATA
@@ -1353,28 +1355,28 @@ const PantryValuationCard = ({ inventory, onOpenExpiringTriage }) => {
   }, [inventory]);
 
   return (
-    <div className="bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-5 rounded-2xl shadow-md space-y-3">
+    <div className="bg-white dark:bg-[#161618] text-stone-900 dark:text-zinc-100 p-5 rounded-2xl border border-stone-200 dark:border-zinc-800 space-y-3">
       <div className="flex justify-between items-start">
         <div>
-          <p className="text-[10px] text-indigo-300 font-bold uppercase tracking-wider">Pantry Net Worth</p>
+          <p className="text-[10px] text-stone-500 dark:text-zinc-400 font-bold uppercase tracking-wider">Pantry Net Worth</p>
           <div className="flex items-baseline gap-2">
-            <h3 className="text-2xl font-black">${totalValue.toFixed(2)}</h3>
-            <span className="text-[10px] text-indigo-300 font-medium">(Wholesale Cost)</span>
+            <h3 className="text-2xl font-black text-emerald-700 dark:text-emerald-400">${totalValue.toFixed(2)}</h3>
+            <span className="text-[10px] text-stone-400 dark:text-zinc-500 font-medium">(Wholesale Cost)</span>
           </div>
         </div>
-        <DollarSign className="w-6 h-6 text-indigo-400 opacity-60" />
+        <DollarSign className="w-6 h-6 text-emerald-600 dark:text-emerald-500 opacity-70" />
       </div>
 
       {/* Takeout Replacement Callout for Prepped Meals */}
       {preppedPortionsCount > 0 && (
-        <div className="bg-indigo-950/70 border border-indigo-700/60 p-2.5 rounded-xl text-xs flex items-center justify-between gap-2 shadow-2xs">
+        <div className="bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-2.5 rounded-xl text-xs flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CookingPot className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="text-indigo-100 text-[11px] leading-tight">
+            <CookingPot className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span className="text-stone-700 dark:text-zinc-200 text-[11px] leading-tight">
               <strong>{preppedPortionsCount} prepped portions</strong> in stock
             </span>
           </div>
-          <span className="text-[10px] font-black text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 px-2 py-0.5 rounded-md whitespace-nowrap">
+          <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md whitespace-nowrap">
             ~${takeoutReplacementValue.toFixed(2)} Takeout Value
           </span>
         </div>
@@ -1385,23 +1387,23 @@ const PantryValuationCard = ({ inventory, onOpenExpiringTriage }) => {
         <button
           type="button"
           onClick={onOpenExpiringTriage}
-          className="w-full text-left bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 p-2.5 rounded-xl text-xs text-red-200 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+          className="w-full text-left bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/60 border border-rose-200 dark:border-rose-900 p-2.5 rounded-xl text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between gap-2 transition-colors cursor-pointer"
           title="Click to view expiring items triage"
         >
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
+            <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
             <span>
               <strong>${atRiskValue.toFixed(2)}</strong> expiring in 3 days or less
             </span>
           </div>
-          <span className="text-[10px] font-bold text-red-300 underline shrink-0">Triage ↗</span>
+          <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300 underline shrink-0">Triage ↗</span>
         </button>
       )}
 
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="text-[10px] text-indigo-300 font-bold hover:text-white cursor-pointer w-full text-left pt-1 border-t border-indigo-800 flex justify-between items-center"
+        className="text-[10px] text-stone-500 dark:text-zinc-400 font-bold hover:text-stone-900 dark:hover:text-zinc-100 cursor-pointer w-full text-left pt-2 border-t border-stone-200 dark:border-zinc-800 flex justify-between items-center"
       >
         <span>{expanded ? "Hide Category Breakdown" : "View Breakdown..."}</span>
         <span>{expanded ? "▲" : "▼"}</span>
@@ -1453,15 +1455,15 @@ const ChallengeWidget = ({ challenges = {}, onViewAll }) => {
   const percent = Math.min((progress / activeChallenge.target) * 100, 100);
 
   return (
-    <div className="bg-gradient-to-r from-orange-400 to-pink-500 rounded-2xl p-4 text-white shadow-sm relative overflow-hidden flex flex-col justify-between h-full gap-3">
-      <div className="absolute top-0 right-0 p-2 opacity-15 pointer-events-none">
+    <div className="bg-white dark:bg-[#161618] rounded-2xl p-4 text-stone-900 dark:text-zinc-100 border border-stone-200 dark:border-zinc-800 relative overflow-hidden flex flex-col justify-between h-full gap-3">
+      <div className="absolute top-0 right-0 p-2 opacity-5 pointer-events-none">
         <Trophy className="w-16 h-16" />
       </div>
       
       <div className="relative z-10">
         <div className="flex items-center gap-1 mb-1">
-          <Flame className="w-3 h-3 text-white" />
-          <span className="text-[9px] font-bold uppercase tracking-wider opacity-90">
+          <Flame className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+          <span className="text-[9px] font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
             Active Goal
           </span>
         </div>
@@ -1473,20 +1475,20 @@ const ChallengeWidget = ({ challenges = {}, onViewAll }) => {
       <div className="relative z-10 flex items-center justify-between gap-2 pt-1">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <div className="w-full bg-black/20 rounded-full h-1.5 max-w-[100px]">
+            <div className="w-full bg-stone-200 dark:bg-zinc-800 rounded-full h-1.5 max-w-[100px]">
               <div
-                className="bg-white h-1.5 rounded-full transition-all duration-1000"
+                className="bg-emerald-600 dark:bg-emerald-500 h-1.5 rounded-full transition-all duration-1000"
                 style={{ width: `${percent}%` }}
               ></div>
             </div>
-            <span className="text-[9px] font-bold whitespace-nowrap opacity-90">
+            <span className="text-[9px] font-bold whitespace-nowrap text-stone-600 dark:text-zinc-400">
               {progress}/{activeChallenge.target}
             </span>
           </div>
         </div>
         <button
           onClick={onViewAll}
-          className="bg-white/20 hover:bg-white/30 rounded-xl px-3 py-1.5 text-[10px] font-bold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+          className="bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 text-stone-800 dark:text-zinc-200 border border-stone-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-[10px] font-bold cursor-pointer transition-colors whitespace-nowrap shrink-0"
         >
           See All
         </button>
@@ -1594,7 +1596,7 @@ const NativeAd = ({ sponsor, db, appId, effectiveUserId }) => {
   };
 
   return (
-    <div className="p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-2xl border border-orange-200 mb-4 relative overflow-hidden group shadow-sm">
+    <div className="p-4 bg-white dark:bg-[#161618] rounded-2xl border border-stone-200 dark:border-zinc-800 mb-4 relative overflow-hidden group">
       <div className="absolute top-2 right-2 text-[9px] font-bold text-orange-600 bg-orange-200/80 border border-orange-300 px-1.5 py-0.5 rounded-full">
         {adData.isIntentMatched ? "🎯 SPONSORED MATCH" : "SPONSORED"}
       </div>
@@ -2442,7 +2444,6 @@ const EditRecipeModal = ({ recipe, onClose, onSave, db, appId, effectiveUserId, 
           }
         );
         onSave({ ...recipe, id: privateRef.id, firestoreId: privateRef.id, ...payload, isForkedCopy: true });
-        triggerNotification("📝 Changes saved as your private customized edition!");
       }
 
       onClose();
@@ -2655,10 +2656,11 @@ const EditRecipeModal = ({ recipe, onClose, onSave, db, appId, effectiveUserId, 
   );
 };
 const GeneratedBatchModal = ({ 
-  recipes, onClose, onSelectRecipe, onAddToPlan, 
-  savedRecipes, onToggleSave, onVote, inventory, 
-  onAddToGrocery, onAddToPantry, db, appId, effectiveUserId, onViewAuthor,
-  selectedForCompare, onToggleCompare, activeWorkspace, onOpenMatchBreakdown
+recipes, onClose, onSelectRecipe, onAddToPlan, 
+savedRecipes, onToggleSave, onVote, inventory, 
+onAddToGrocery, onAddToPantry, db, appId, effectiveUserId, onViewAuthor,
+ selectedForCompare, onToggleCompare, activeWorkspace, onOpenMatchBreakdown,
+ onTogglePin
 }) => {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 animate-in fade-in">
@@ -2705,7 +2707,7 @@ const GeneratedBatchModal = ({
                 onAuthorClick={() => onViewAuthor(r)}
                 selectedForCompare={selectedForCompare}
                 onToggleCompare={onToggleCompare}
-                onTogglePin={handleTogglePin}
+                onTogglePin={onTogglePin}
               />
             ))}
           </div>
@@ -2970,7 +2972,7 @@ const RecipeDetailView = ({
         globalTimers={globalTimers}
         setGlobalTimers={setGlobalTimers}
         pinnedRecipes={pinnedRecipes}
-        setPinnedRecipes={setPinnedRecipes}
+        onTogglePin={onTogglePin}
         askAIChef={askAIChef}
         onOpenReverseScheduler={onOpenReverseScheduler}
       />
@@ -3172,7 +3174,7 @@ const RecipeDetailView = ({
       <div className="p-4 space-y-6 flex-grow overflow-auto pb-24">
         {/* ACTIVE STOVETOP STATUS BANNER */}
         {activeRecipeTimer && (
-          <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white p-3.5 rounded-2xl shadow-sm flex items-center justify-between gap-3 animate-in fade-in">
+          <div className="bg-amber-600 dark:bg-amber-700 text-white p-3.5 rounded-2xl border border-amber-500/40 flex items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="p-2 bg-white/20 rounded-xl shrink-0 animate-pulse">
                 <Flame className="w-4 h-4 text-white" />
@@ -3251,7 +3253,7 @@ const RecipeDetailView = ({
         {/* UNIFIED ADAPTATION & FORK ACTION BLOCK */}
         {!recipe.isCustomFork && matchingUserFork ? (
           /* STATE 1: MASTER VIEW WHEN A TAILORED FORK ALREADY EXISTS */
-          <div className="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-2xl p-4 shadow-2xs space-y-3">
+          <div className="bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-purple-600" />
@@ -3308,9 +3310,9 @@ const RecipeDetailView = ({
           <button
             type="button"
             onClick={() => onOpenAdaptModal && onOpenAdaptModal(recipe)}
-            className="w-full py-3 bg-gradient-to-r from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 border border-indigo-200 text-indigo-700 font-bold text-xs rounded-2xl flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs"
+            className="w-full py-3 bg-stone-50 dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 border border-stone-200 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400 font-bold text-xs rounded-2xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-indigo-600" /> Adapt to My Kitchen
+            <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Adapt to My Kitchen
           </button>
         ) : (
           /* STATE 3: PRIVATE FORK VIEW */
@@ -3914,8 +3916,7 @@ const RecipeDetailView = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => {
-                  onAddToGrocery(selectedMissing);
-                  triggerNotification(`🛒 Added ${selectedMissing.length} items to shopping list!`);
+                onAddToGrocery(selectedMissing);
                 }}
                 className="py-3 bg-indigo-100 text-indigo-700 rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
               >
@@ -3957,9 +3958,9 @@ const RecipeDetailView = ({
           </button>
           <button
             onClick={() => onOpenBatchModal(recipe)}
-            className="w-full py-3.5 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-2xl font-bold shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
           >
-            <Zap className="w-4 h-4 text-amber-300" /> Cook Once, Eat Thrice (Batch Prep)
+            <Zap className="w-4 h-4 text-white" /> Cook Once, Eat Thrice (Batch Prep)
           </button>
           <button
             onClick={() => {
@@ -4265,9 +4266,9 @@ const SpeedDialFAB = ({ onOpenAdd, onQuickShop, onOpenAI }) => {
         <div className="flex flex-col gap-2.5 md:gap-3 mb-3 md:mb-4 mr-3 md:mr-0 items-end animate-in fade-in slide-in-from-bottom-2 duration-200">
           <button
             onClick={() => { setIsOpen(false); onOpenAI(); }}
-            className="flex items-center gap-2 md:gap-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-2.5 md:px-5 md:py-3 rounded-2xl shadow-xl text-xs md:text-sm font-bold cursor-pointer hover:opacity-95 transition-all transform active:scale-95 whitespace-nowrap"
+            className="flex items-center gap-2 md:gap-3 bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2.5 md:px-5 md:py-3 rounded-2xl border border-stone-700 dark:border-zinc-300 text-xs md:text-sm font-bold cursor-pointer hover:opacity-95 transition-all transform active:scale-95 whitespace-nowrap"
           >
-            <span>🤖 Ask AI Chef</span>
+            <span>Ask AI Chef</span>
           </button>
           
           <button
@@ -4444,6 +4445,38 @@ const App = () => {
   const [showAddDrawer, setShowAddDrawer] = useState(false); // Mobile Add Drawer Visibility State
   const [showSoftGate, setShowSoftGate] = useState(false);
   const [showRetailerModal, setShowRetailerModal] = useState(false);
+  const [showTestFeatures, setShowTestFeatures] = useState(() => {
+    try {
+      return localStorage.getItem("pantry_chef_test_features") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("pantry_chef_test_features", String(showTestFeatures));
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
+  }, [showTestFeatures]);
+
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("pantry_chef_theme") || "light";
+    } catch {
+      return "light";
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    try {
+      localStorage.setItem("pantry_chef_theme", theme);
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
+  }, [theme]);
   
 
   // 5.3 Authentication & User Context States
@@ -4451,6 +4484,9 @@ const App = () => {
   const [customId, setCustomId] = useState( localStorage.getItem("pantry_chef_custom_id") || "" );
   const effectiveUserId = customId.trim() || userId;
   const [isAdmin, setIsAdmin] = useState(false);
+  const isSimulatingDemo = Boolean(customId && DEMO_USERS.some((u) => u.id === customId));
+  const effectiveShowTestFeatures = Boolean((isAdmin && !isSimulatingDemo) || showTestFeatures);
+  const hasUnlimitedTestAccess = Boolean(isAdmin || isSimulatingDemo || showTestFeatures);
   const [isDemoAuthenticated, setIsDemoAuthenticated] = useState(false);
   const [userWaitlistStatus, setUserWaitlistStatus] = useState("pending");
   const [softGateContext, setSoftGateContext] = useState("save recipes & sync your pantry");
@@ -4464,7 +4500,7 @@ const App = () => {
     });
   const [pantryView, setPantryView] = useState("list");
   const [recipeView, setRecipeView] = useState("discover");
-  const [quickAddTab, setQuickAddTab] = useState("single"); // 'single' or 'bulk'
+  const [quickAddTab, setQuickAddTab] = useState("scan"); // 'single' or 'bulk'
   const [toolsActiveTab, setToolsActiveTab] = useState("converter");
   const [showQuickShopModal, setShowQuickShopModal] = useState(false);
   const [quickShopInput, setQuickShopInput] = useState("");
@@ -6839,15 +6875,7 @@ const App = () => {
     setActiveTab("shopping");
   };
   const handleQuickShopPrompt = () => {
-    setShowQuickShopModal(true);
-    const input = prompt("Enter item(s) to add (separate multiple with commas):");
-    if (input && input.trim()) {
-      // Split by commas, trim each item, and filter out empty strings
-      const items = input.split(",").map(i => i.trim()).filter(Boolean);
-      if (items.length > 0) {
-        addToGroceryList(items);
-      }
-    }
+  setShowQuickShopModal(true);
   };
   const toggleGroceryItem = async (id, currentStatus) => {
     await updateDoc(
@@ -7526,12 +7554,11 @@ const App = () => {
         setIsDemoAuthenticated(true);
 
       try {
-          // Pull the fresh token with custom claims from the server
-          const tokenResult = await user.getIdTokenResult(true);
-          
-          const isSimulating = Boolean(localStorage.getItem("pantry_chef_custom_id"));
-          
-          if (tokenResult.claims.admin === true && !isSimulating) {
+        // Pull the fresh token with custom claims from the server
+        const tokenResult = await user.getIdTokenResult(true);
+        const isSimulating = Boolean(localStorage.getItem("pantry_chef_chef_sim"));
+        
+        if (tokenResult.claims.admin === true && !isSimulating) {
             setIsAdmin(true);
             localStorage.setItem("pantry_chef_is_admin", "true");
           } else {
@@ -7564,11 +7591,7 @@ const App = () => {
       unsubscribe();
       window.removeEventListener("adminToggle", handleAdminToggle);
       window.removeEventListener("openSubscription", handleSubToggle);
-      window.removeEventListener(
-        "triggerSystemNotification",
-        handleSystemNotify
-      );
-    };
+      };
   }, []);
   // Waitlist Status Real-Time Listener
   useEffect(() => {
@@ -7847,90 +7870,208 @@ const App = () => {
   }, [inventory]);
 
   const addPantryModalJSX = showAddDrawer && (
-    <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center animate-in fade-in p-4">
-      <div className="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-4 animate-in zoom-in-95 max-h-[85vh] overflow-y-auto">
-        <div className="flex justify-between items-center border-b pb-3">
+    <div
+      className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center animate-in fade-in p-4"
+      onClick={() => setShowAddDrawer(false)}
+    >
+      <div
+        className="bg-white dark:bg-[#161618] w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-4 animate-in zoom-in-95 max-h-[85vh] overflow-y-auto border border-stone-200 dark:border-zinc-800"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex justify-between items-center border-b border-stone-200 dark:border-zinc-800 pb-3">
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
-              <Plus className="w-5 h-5" />
+            <div className="p-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-xl">
+              {quickAddTab === "scan" ? (
+                <Scan className="w-5 h-5" />
+              ) : quickAddTab === "voice" ? (
+                <Speaker className="w-5 h-5" />
+              ) : (
+                <Plus className="w-5 h-5" />
+              )}
             </div>
-            <h3 className="font-black text-base text-gray-900">Add to Pantry</h3>
+            <h3 className="font-black text-base text-stone-900 dark:text-zinc-100">Add to Pantry</h3>
           </div>
-          <button onClick={() => setShowAddDrawer(false)} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-full bg-gray-50 cursor-pointer">
+          <button
+            type="button"
+            onClick={() => setShowAddDrawer(false)}
+            className="p-1.5 text-stone-400 hover:text-stone-600 rounded-full bg-stone-50 dark:bg-zinc-900 cursor-pointer"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* 👉 UPGRADED TABS: Single, Multiline, Scan Photo, Voice */}
-        <div className="flex bg-gray-100 p-1 rounded-xl text-[11px] font-bold overflow-x-auto no-scrollbar">
-          <button type="button" onClick={() => setQuickAddTab("single")} className={`flex-1 py-2 px-2 rounded-lg transition-all cursor-pointer whitespace-nowrap ${quickAddTab === "single" ? "bg-white shadow text-indigo-600" : "text-gray-500"}`}>Single Item</button>
-          <button type="button" onClick={() => setQuickAddTab("bulk")} className={`flex-1 py-2 px-2 rounded-lg transition-all cursor-pointer whitespace-nowrap ${quickAddTab === "bulk" ? "bg-white shadow text-indigo-600" : "text-gray-500"}`}>📋 Multiline</button>
-          <button type="button" onClick={() => setQuickAddTab("scan")} className={`flex-1 py-2 px-2 rounded-lg transition-all cursor-pointer whitespace-nowrap ${quickAddTab === "scan" ? "bg-white shadow text-indigo-600" : "text-gray-500"}`}>📸 Scan Photo</button>
-          <button type="button" onClick={() => setQuickAddTab("voice")} className={`flex-1 py-2 px-2 rounded-lg transition-all cursor-pointer whitespace-nowrap ${quickAddTab === "voice" ? "bg-white shadow text-indigo-600" : "text-gray-500"}`}>🎤 Voice Add</button>
+        {/* Friction order: Photo Upload -> Voice -> Single Item -> Multiline Text */}
+        <div className="flex bg-stone-100 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold overflow-x-auto no-scrollbar gap-1">
+          <button
+            type="button"
+            onClick={() => setQuickAddTab("scan")}
+            className={`flex-1 py-2 px-2.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+              quickAddTab === "scan"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-stone-700 dark:text-zinc-200 hover:bg-white/60 dark:hover:bg-zinc-800"
+            }`}
+          >
+            Photo Upload
+          </button>
+          <button
+            type="button"
+            onClick={() => setQuickAddTab("voice")}
+            className={`flex-1 py-2 px-2.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+              quickAddTab === "voice"
+                ? "bg-white dark:bg-zinc-800 shadow text-emerald-700 dark:text-emerald-400"
+                : "text-stone-500 dark:text-zinc-400"
+            }`}
+          >
+            Add by Voice
+          </button>
+          <button
+            type="button"
+            onClick={() => setQuickAddTab("single")}
+            className={`flex-1 py-2 px-2.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+              quickAddTab === "single"
+                ? "bg-white dark:bg-zinc-800 shadow text-emerald-700 dark:text-emerald-400"
+                : "text-stone-500 dark:text-zinc-400"
+            }`}
+          >
+            Manual
+          </button>
+          <button
+            type="button"
+            onClick={() => setQuickAddTab("bulk")}
+            className={`flex-1 py-2 px-2.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+              quickAddTab === "bulk"
+                ? "bg-white dark:bg-zinc-800 shadow text-emerald-700 dark:text-emerald-400"
+                : "text-stone-500 dark:text-zinc-400"
+            }`}
+          >
+            Text List
+          </button>
         </div>
 
-        {quickAddTab === "single" && (
-          <form onSubmit={handleAddManual} className="space-y-3">
-            <input value={newItemName} onChange={(e) => setNewItemName(e.target.value)} placeholder="Add item name..." className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:border-indigo-500 outline-none text-gray-900" required />
-            <div className="grid grid-cols-2 gap-2">
-              <div className="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-xl px-2">
-                <input type="number" value={newItemQty} onChange={(e) => setNewItemQty(Number(e.target.value))} className="w-12 text-xs text-center outline-none bg-transparent py-2 text-gray-900" />
-                <select value={newItemUnit} onChange={(e) => setNewItemUnit(e.target.value)} className="text-xs bg-transparent font-medium outline-none cursor-pointer flex-1 py-2 text-gray-900">
-                  {["pcs", "oz", "lb", "g", "kg", "cup", "ml", "l", "can", "box", "bag"].map((u) => <option key={u} value={u}>{u}</option>)}
-                </select>
-              </div>
-              <select value={newItemCategory} onChange={(e) => setNewItemCategory(e.target.value)} className="text-xs bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 outline-none cursor-pointer text-gray-900">
-                {["Produce", "Protein", "Dairy", "Grains", "Spices", "Canned", "Frozen", "Snacks", "Beverages", "Other"].map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </div>
-            <div className="space-y-1.5 pt-1">
-              <span className="text-[10px] font-bold text-gray-400 uppercase">Shelf Life Preset:</span>
-              <div className="grid grid-cols-4 gap-1.5">
-                {[{ label: "+3d", days: 3 }, { label: "+5d", days: 5 }, { label: "+1w", days: 7 }, { label: "+2w", days: 14 }].map((preset) => (
-                  <button key={preset.label} type="button" onClick={() => setNewItemExpiryDays(preset.days)} className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${newItemExpiryDays === preset.days ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"}`}>{preset.label}</button>
-                ))}
-              </div>
-            </div>
-            <button type="submit" className="w-full py-3.5 bg-indigo-600 text-white font-bold text-xs rounded-2xl shadow-md hover:bg-indigo-700 cursor-pointer">Add to Pantry</button>
-          </form>
-        )}
-
-        {quickAddTab === "bulk" && (
-          <form onSubmit={handleBulkAdd} className="space-y-3">
-            <textarea value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder="Milk, 1, 5d, Fridge\nChicken, 2, 3d, Freezer" className="w-full h-32 p-3 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none resize-none font-mono text-gray-900" />
-            <button type="submit" className="w-full py-3.5 bg-indigo-600 text-white font-bold text-xs rounded-2xl shadow-md hover:bg-indigo-700 cursor-pointer">Import All Lines</button>
-          </form>
-        )}
-
         {quickAddTab === "scan" && (
-          <div className="py-6 text-center space-y-4">
-            <div 
-              onClick={handleProtectedScanTrigger}
-              className="bg-indigo-50 border-2 border-dashed border-indigo-300 rounded-2xl p-6 cursor-pointer hover:bg-indigo-100 transition-colors flex flex-col items-center justify-center"
+          <div className="py-4 text-center space-y-3">
+            <div
+              onClick={() => {
+                setShowAddDrawer(false);
+                handleProtectedScanTrigger();
+              }}
+              className="bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-dashed border-emerald-400/70 dark:border-emerald-700 rounded-2xl p-6 cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors flex flex-col items-center justify-center"
             >
-              <Scan className="w-10 h-10 text-indigo-600 mb-2" />
-              <p className="text-xs font-bold text-gray-800">Snap Photo or Upload Receipt</p>
-              <p className="text-[10px] text-gray-500 mt-1">AI will automatically parse and add items to your pantry</p>
+              <Scan className="w-10 h-10 text-emerald-600 dark:text-emerald-400 mb-2" />
+              <p className="text-xs font-bold text-stone-900 dark:text-zinc-100">
+                Snap Photo or Upload Receipt
+              </p>
+              <p className="text-[10px] text-stone-500 dark:text-zinc-400 mt-1">
+                Fastest path: parse items, shelf life, and prices automatically
+              </p>
             </div>
           </div>
         )}
 
         {quickAddTab === "voice" && (
-          <div className="py-6 flex flex-col items-center justify-center space-y-3">
-            <VoiceInputWidget 
+          <div className="py-4 flex flex-col items-center justify-center space-y-3">
+            <VoiceInputWidget
               onVoiceSubmit={(transcript) => {
                 handleVoiceInventorySubmit(transcript);
                 setShowAddDrawer(false);
-              }} 
-              isProcessing={loading && status === "Parsing speech..."} 
-              onRequirePermission={() => setActivePermissionPrompt('audio')}
+              }}
+              isProcessing={loading && status === "Parsing speech..."}
+              onRequirePermission={() => setActivePermissionPrompt("audio")}
             />
-            <p className="text-[10px] text-gray-400 text-center">Tap to speak your items (e.g., "Add two gallons of milk and a dozen eggs")</p>
+            <p className="text-[11px] text-stone-500 dark:text-zinc-400 text-center max-w-xs">
+              Tap the mic and speak naturally (for example, "two gallons of milk and a dozen eggs").
+            </p>
           </div>
+        )}
+
+        {quickAddTab === "single" && (
+          <form onSubmit={handleAddManual} className="space-y-3">
+            <input
+              value={newItemName}
+              onChange={(e) => setNewItemName(e.target.value)}
+              placeholder="Add item name..."
+              className="w-full p-3 bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-xl text-xs focus:border-emerald-500 outline-none text-stone-900 dark:text-zinc-100"
+              required
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <div className="flex items-center gap-1 bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-xl px-2">
+                <input
+                  type="number"
+                  value={newItemQty}
+                  onChange={(e) => setNewItemQty(Number(e.target.value))}
+                  className="w-12 text-xs text-center outline-none bg-transparent py-2 text-stone-900 dark:text-zinc-100"
+                />
+                <select
+                  value={newItemUnit}
+                  onChange={(e) => setNewItemUnit(e.target.value)}
+                  className="text-xs bg-transparent font-medium outline-none cursor-pointer flex-1 py-2 text-stone-900 dark:text-zinc-100"
+                >
+                  {["pcs", "oz", "lb", "g", "kg", "cup", "ml", "l", "can", "box", "bag"].map((u) => (
+                    <option key={u} value={u}>{u}</option>
+                  ))}
+                </select>
+              </div>
+              <select
+                value={newItemCategory}
+                onChange={(e) => setNewItemCategory(e.target.value)}
+                className="text-xs bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none cursor-pointer text-stone-900 dark:text-zinc-100"
+              >
+                {["Produce", "Protein", "Dairy", "Grains", "Spices", "Canned", "Frozen", "Snacks", "Beverages", "Other"].map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5 pt-1">
+              <span className="text-[10px] font-bold text-stone-500 dark:text-zinc-400 uppercase">Shelf Life Preset:</span>
+              <div className="grid grid-cols-4 gap-1.5">
+                {[{ label: "+3d", days: 3 }, { label: "+5d", days: 5 }, { label: "+1w", days: 7 }, { label: "+2w", days: 14 }].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setNewItemExpiryDays(preset.days)}
+                    className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      newItemExpiryDays === preset.days
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : "bg-stone-50 dark:bg-zinc-900 text-stone-600 dark:text-zinc-300 border-stone-200 dark:border-zinc-700"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-2xl cursor-pointer transition-colors"
+            >
+              Add to Pantry
+            </button>
+          </form>
+        )}
+
+        {quickAddTab === "bulk" && (
+          <form onSubmit={handleBulkAdd} className="space-y-3">
+            <p className="text-[10px] text-stone-500 dark:text-zinc-400">
+              One item per line: Item, Qty, Expiry (5d), Location
+            </p>
+            <textarea
+              value={bulkText}
+              onChange={(e) => setBulkText(e.target.value)}
+              placeholder={"Milk, 1, 5d, Fridge\nChicken, 2, 3d, Freezer"}
+              className="w-full h-32 p-3 bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-xl text-xs outline-none resize-none font-mono text-stone-900 dark:text-zinc-100"
+            />
+            <button
+              type="submit"
+              className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-2xl cursor-pointer transition-colors"
+            >
+              Import All Lines
+            </button>
+          </form>
         )}
       </div>
     </div>
   );
+
 
   const cancelConfirmationModalJSX = timerCancelConfirm && (
     <div className="fixed inset-0 bg-black/60 z-[160] flex items-center justify-center p-4 animate-in fade-in">
@@ -8354,11 +8495,11 @@ const App = () => {
   
   // Main App component
   return (
-    <div className="flex flex-col h-screen bg-gray-50 md:ml-64 max-w-full md:max-w-none shadow-2xl overflow-hidden relative">
-      <div className="p-4 pt-8 bg-white border-b flex items-center justify-between z-20">
+    <div className="flex flex-col h-screen bg-stone-50 dark:bg-[#0B0B0C] md:ml-64 max-w-full md:max-w-none shadow-2xl overflow-hidden relative">
+      <div className="p-4 pt-8 bg-white dark:bg-[#161618] border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between z-20">
         {/* Mobile & Desktop Logo + Workspace Switcher */}
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-indigo-600 rounded-lg shadow-lg shadow-indigo-100 hidden sm:block">
+          <div className="p-2 bg-emerald-600 dark:bg-emerald-500 rounded-lg hidden sm:block">
             <Utensils className="text-white w-5 h-5" />
           </div>
           <WorkspaceSwitcher 
@@ -8397,6 +8538,16 @@ const App = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          {/* Theme Toggle (Light / Dark) */}
+          <button
+            type="button"
+            onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+            className="p-2 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 transition-colors cursor-pointer"
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
           {/* On mobile, show a compact avatar trigger too */}
           <div className="md:hidden">
             <DynamicHeaderBanner 
@@ -8429,19 +8580,33 @@ const App = () => {
             </div>
           )}
 
-          {/* User Simulator (Impersonation) Exit */}
-          {customId && DEMO_USERS.find((u) => u.id === customId) && (
-            <div className="flex items-center gap-2 bg-purple-100 px-2 py-1 rounded-full border border-purple-200">
-              <span className="text-[9px] font-bold text-purple-700">
-                Simulating: {DEMO_USERS.find((u) => u.id === customId).name}
+          {/* User Simulator (Impersonation) Controls + Test Feature Toggle */}
+          {isSimulatingDemo && (
+            <div className="flex items-center gap-1.5 bg-purple-100 px-2 py-1 rounded-full border border-purple-200">
+              <span className="text-[9px] font-bold text-purple-700 truncate max-w-[110px]">
+                Simulating: {DEMO_USERS.find((u) => u.id === customId)?.name}
               </span>
               <button
+                type="button"
+                onClick={() => setShowTestFeatures((prev) => !prev)}
+                className={`px-2 py-0.5 rounded-full text-[9px] font-black transition-colors cursor-pointer ${
+                  showTestFeatures
+                    ? "bg-amber-500 text-white"
+                    : "bg-white text-purple-700 border border-purple-300"
+                }`}
+                title="Toggle test feature visibility for this demo session"
+              >
+                Test: {showTestFeatures ? "ON" : "OFF"}
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   localStorage.removeItem("pantry_chef_custom_id");
                   setCustomId("");
                   window.location.reload();
                 }}
                 className="p-1 bg-white rounded-full hover:bg-red-50 text-purple-700 cursor-pointer"
+                title="Exit demo simulation"
               >
                 <LogOut className="w-3 h-3" />
               </button>
@@ -8483,184 +8648,86 @@ const App = () => {
                     onCompleteProfile={() => setActiveTab("profile")}
                   />
 
-                  {/* 👉 TOP INGESTION ROW (Scan, Voice, and Sync Purchases) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
-                    {/* Scan Receipt Card */}
-                    <div
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={async (e) => {
-                        e.preventDefault();
-                        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                          await handleMultipleScans(e.dataTransfer.files);
-                        }
+              {/* Add to Pantry: Big Import / Scan Receipt on the left, Add by Voice & Add Manually on the right */}
+              <div
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={async (e) => {
+                  e.preventDefault();
+                  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    await handleMultipleScans(e.dataTransfer.files);
+                  }
+                }}
+                className="bg-white dark:bg-[#161618] border border-stone-200 dark:border-zinc-800 rounded-2xl p-3 space-y-2 mb-4"
+              >
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-stone-500 dark:text-zinc-400">
+                    Add to Pantry
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleProtectedScanTrigger}
+                    className="md:col-span-7 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white rounded-xl text-sm font-bold flex items-center gap-3 transition-colors cursor-pointer"
+                  >
+                    <Scan className="w-5 h-5 shrink-0" />
+                    <div className="text-left min-w-0">
+                      <span className="block leading-tight">Import / Scan Receipt</span>
+                      <span className="block text-[10px] font-medium text-emerald-100 truncate">
+                        Camera, photo library, or drop a file
+                      </span>
+                    </div>
+                  </button>
+
+                  <div className="md:col-span-5 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickAddTab("voice");
+                        setShowAddDrawer(true);
                       }}
-                      onClick={handleProtectedScanTrigger}
-                      className="bg-indigo-600 hover:bg-indigo-700 rounded-2xl p-3 text-white shadow-md relative overflow-hidden active:scale-95 transition-all cursor-pointer flex flex-col items-center justify-center text-center group border-2 border-dashed border-indigo-400/50"
+                      className="py-3 px-2.5 bg-stone-50 dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-800 dark:text-zinc-200 border border-stone-200 dark:border-zinc-700 rounded-xl text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Scan className="w-5 h-5 mb-1 group-hover:scale-110 transition-transform" />
-                      <h2 className="text-xs font-bold leading-tight">Scan Receipt</h2>
-                      <p className="text-[9px] text-indigo-200 mt-0.5 leading-snug">Snap photo or file</p>
-                      
-                      <input 
-                        id="hidden-receipt-file-input"
-                        type="file" 
-                        accept="image/*,application/pdf" 
-                        capture="environment"
-                        multiple
-                        onChange={async (e) => {
-                          if (e.target.files && e.target.files.length > 0) {
-                            await handleMultipleScans(e.target.files);
-                          }
-                        }} 
-                        className="hidden"
-                      />
-                    </div>
+                      <Speaker className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span>Add by Voice</span>
+                    </button>
 
-                    {/* Voice Input Widget Card */}
-                    <div className="bg-white rounded-2xl p-3 border border-gray-200 shadow-sm flex flex-col items-center justify-center relative">
-                      <VoiceInputWidget 
-                        onVoiceSubmit={handleVoiceInventorySubmit} 
-                        isProcessing={loading && status === "Parsing speech..."} 
-                        onRequirePermission={() => setActivePermissionPrompt('audio')}
-                      />
-                    </div>
-
-                    {/* 👉 Sync Store Purchases (Moved up to top ingestion tools) */}
-                    <div
-                      onClick={() => window.dispatchEvent(new CustomEvent("openRecentPurchases"))}
-                      className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 rounded-2xl p-3 text-white shadow-md active:scale-95 transition-all cursor-pointer flex flex-col items-center justify-center text-center group"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickAddTab("single");
+                        setShowAddDrawer(true);
+                      }}
+                      className="py-3 px-2.5 bg-stone-50 dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-800 dark:text-zinc-200 border border-stone-200 dark:border-zinc-700 rounded-xl text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Store className="w-5 h-5 mb-1 group-hover:scale-110 transition-transform" />
-                      <h2 className="text-xs font-bold leading-tight">Sync Purchases</h2>
-                      <p className="text-[9px] text-indigo-200 mt-0.5 leading-snug">Import store receipts</p>
-                    </div>
+                      <Plus className="w-4 h-4 text-stone-600 dark:text-zinc-400 shrink-0" />
+                      <span>Add Manually</span>
+                    </button>
                   </div>
+                </div>
 
-                  <PermissionPromptModal
-                    type={activePermissionPrompt}
-                    isOpen={!!activePermissionPrompt}
-                    onClose={() => setActivePermissionPrompt(null)}
-                    onGrant={() => handleGrantPermission(activePermissionPrompt)}
-                  />
-                
-                  {/* Desktop Static Add Box (Hidden on Mobile) */}
-                  <div className="hidden md:block bg-white rounded-2xl p-4 border border-gray-200 shadow-sm mb-4">
-                      <div className="flex justify-between items-center mb-3 border-b border-gray-100 pb-2">
-                        <div className="flex items-center gap-2">
-                          <Plus className="w-5 h-5 text-indigo-600" />
-                          <span className="font-bold text-xs text-gray-800 uppercase">Add Inventory</span>
-                        </div>
-                        
-                        <div className="flex bg-gray-100 p-0.5 rounded-lg text-[10px] font-bold">
-                          <button
-                            type="button"
-                            onClick={() => setQuickAddTab("single")}
-                            className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                              quickAddTab === "single" ? "bg-white shadow text-indigo-600" : "text-gray-500"
-                            }`}
-                          >
-                            Single Item
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setQuickAddTab("bulk")}
-                            className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                              quickAddTab === "bulk" ? "bg-white shadow text-indigo-600" : "text-gray-500"
-                            }`}
-                          >
-                            📋 Multiline Paste
-                          </button>
-                        </div>
-                      </div>
+                <input
+                  id="hidden-receipt-file-input"
+                  type="file"
+                  accept="image/*,application/pdf"
+                  capture="environment"
+                  multiple
+                  onChange={async (e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                      await handleMultipleScans(e.target.files);
+                    }
+                  }}
+                  className="hidden"
+                />
+              </div>
 
-                      {quickAddTab === "single" ? (
-                        <form onSubmit={handleAddManual} className="space-y-2">
-                          <input
-                            value={newItemName}
-                            onChange={(e) => setNewItemName(e.target.value)}
-                            placeholder="Add item name..."
-                            className="w-full p-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:border-indigo-500 outline-none"
-                          />
-                          <div className="grid grid-cols-3 gap-2">
-                            <div className="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-xl px-2">
-                              <input
-                                type="number"
-                                value={newItemQty}
-                                onChange={(e) => setNewItemQty(Number(e.target.value))}
-                                className="w-10 text-xs text-center outline-none bg-transparent"
-                              />
-                              <select
-                                value={newItemUnit}
-                                onChange={(e) => setNewItemUnit(e.target.value)}
-                                className="text-[10px] bg-transparent font-medium outline-none cursor-pointer flex-1"
-                              >
-                                {["pcs", "oz", "lb", "g", "kg", "cup", "ml", "l", "can", "box", "bag"].map((u) => (
-                                  <option key={u} value={u}>{u}</option>
-                                ))}
-                              </select>
-                            </div>
-
-                            <select
-                              value={newItemCategory}
-                              onChange={(e) => setNewItemCategory(e.target.value)}
-                              className="text-xs bg-gray-50 border border-gray-200 rounded-xl px-2 py-2 outline-none cursor-pointer"
-                            >
-                              {["Produce", "Protein", "Dairy", "Grains", "Spices", "Canned", "Frozen", "Snacks", "Beverages", "Other"].map((c) => (
-                                <option key={c} value={c}>{c}</option>
-                              ))}
-                            </select>
-
-                            <button
-                              type="submit"
-                              className="py-2 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-indigo-700 cursor-pointer"
-                            >
-                              ADD ITEM
-                            </button>
-                          </div>
-
-                          <div className="flex items-center justify-between pt-1">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase">Shelf Life Preset:</span>
-                            <div className="flex gap-1.5">
-                              {[
-                                { label: "+3d", days: 3 },
-                                { label: "+5d", days: 5 },
-                                { label: "+1w", days: 7 },
-                                { label: "+2w", days: 14 },
-                              ].map((preset) => (
-                                <button
-                                  key={preset.label}
-                                  type="button"
-                                  onClick={() => setNewItemExpiryDays(preset.days)}
-                                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
-                                    newItemExpiryDays === preset.days
-                                      ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
-                                      : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
-                                  }`}
-                                >
-                                  {preset.label}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </form>
-                      ) : (
-                        <form onSubmit={handleBulkAdd} className="space-y-2">
-                          <p className="text-[10px] text-gray-400">Format each line as: <code className="bg-gray-100 p-0.5 rounded font-mono text-indigo-600">Item, Quantity, Expiration (e.g. 5d), Location</code></p>
-                          <textarea
-                            value={bulkText}
-                            onChange={(e) => setBulkText(e.target.value)}
-                            placeholder={`Milk, 1, 5d, Fridge\nChicken, 2, 3d, Freezer\nSpinach, 1, 4d, Fridge`}
-                            className="w-full h-24 p-2 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none resize-none font-mono"
-                          />
-                          <button
-                            type="submit"
-                            className="w-full py-2 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-indigo-700 cursor-pointer"
-                          >
-                            Import All Lines
-                          </button>
-                        </form>
-                      )}
-                  </div>
+              <PermissionPromptModal
+                type={activePermissionPrompt}
+                isOpen={!!activePermissionPrompt}
+                onClose={() => setActivePermissionPrompt(null)}
+                onGrant={() => handleGrantPermission(activePermissionPrompt)}
+              />
 
                   {/* Pantry List Header */}
                   <div className="flex justify-between items-center mb-2">
@@ -8876,14 +8943,14 @@ const App = () => {
                   {/* LEFT WORKSPACE (Takes 2 columns on desktop) */}
                   <div className="md:col-span-2 space-y-4">
                     {/* EVENT / LARGE GROUP MODE TOGGLE BANNER */}
-                    <div className="bg-gradient-to-r from-amber-500 to-orange-600 p-4 rounded-2xl text-white shadow-sm flex items-center justify-between gap-3">
+                    <div className="bg-white dark:bg-[#161618] p-4 rounded-2xl text-stone-900 dark:text-zinc-100 border border-stone-200 dark:border-zinc-800 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="p-2 bg-white/20 rounded-xl shrink-0">
-                          <Users className="w-5 h-5 text-white" />
+                        <div className="p-2 bg-stone-100 dark:bg-zinc-800 rounded-xl shrink-0">
+                          <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <div className="min-w-0">
                           <h4 className="font-bold text-xs uppercase tracking-wider">Event / Large Group Mode</h4>
-                          <p className="text-[11px] text-amber-100 truncate">
+                          <p className="text-[11px] text-stone-500 dark:text-zinc-400 truncate">
                             {eventMode.active 
                               ? `Active: ${eventMode.name || 'Gathering'} (${eventMode.headcount} people)` 
                               : "Cooking for an office party or holiday gathering? Click to configure."}
@@ -8892,7 +8959,7 @@ const App = () => {
                       </div>
                       <button
                         onClick={() => setShowEventModal(true)}
-                        className="px-3.5 py-2 bg-white text-orange-600 rounded-xl text-xs font-bold shadow-xs hover:bg-amber-50 transition-colors cursor-pointer shrink-0"
+                        className="px-3.5 py-2 bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 text-stone-800 dark:text-zinc-200 border border-stone-200 dark:border-zinc-700 rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0"
                       >
                         {eventMode.active ? "Manage Event" : "Enable Event Mode"}
                       </button>
@@ -8999,12 +9066,14 @@ const App = () => {
                           </div>
                         </div>
                         
-                        <button
-                          onClick={() => setShowMealPrep(true)}
-                          className="w-full py-3 bg-gradient-to-r from-green-500 to-teal-600 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg mb-2 cursor-pointer"
-                        >
-                          <LayoutGrid className="w-4 h-4" /> Smart Meal Prep Mode
-                        </button>
+                        {effectiveShowTestFeatures && (
+                          <button
+                            onClick={() => setShowMealPrep(true)}
+                            className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 mb-2 transition-colors cursor-pointer"
+                          >
+                            <LayoutGrid className="w-4 h-4" /> Smart Meal Prep Mode
+                          </button>
+                        )}
                         {/* NEW: Import from URL Button */}
                         <button
                           onClick={() => setShowIngestModal(true)}
@@ -9015,17 +9084,17 @@ const App = () => {
 
                         
                           <button
-                            onClick={() => {
-                              const craving = searchQuery.trim() || prompt("What restaurant or fast-food item would you like to clone?", "Chipotle Chicken Burrito Bowl");
-                              if (craving) {
-                                setSearchQuery(craving);
-                                handleGetAIRecipes("copycat", craving);
-                              }
-                            }}
-                            className="w-full col-span-2 sm:col-span-1 py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
-                          >
-                            <span>🍔 Clone Restaurant Copycat</span>
-                          </button>
+                          onClick={() => {
+                            const craving = searchQuery.trim() || prompt("What restaurant or fast-food item would you like to clone?", "Chipotle Chicken Burrito Bowl");
+                            if (craving) {
+                              setSearchQuery(craving);
+                              handleGetAIRecipes("copycat", craving);
+                            }
+                          }}
+                          className="w-full col-span-2 sm:col-span-1 py-3 bg-white dark:bg-[#161618] hover:bg-stone-50 dark:hover:bg-zinc-900 text-stone-800 dark:text-zinc-200 border border-stone-200 dark:border-zinc-800 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        >
+                          <span>Clone Restaurant Copycat</span>
+                        </button>
                         <div className="space-y-3">
                           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
                             <select
@@ -9811,7 +9880,7 @@ const App = () => {
 
                   {/* RIGHT SIDEBAR WIDGET COLUMN (Partner Store Quick Links) */}
                   <div className="hidden md:block space-y-4">
-                    <CheckoutHandoffPanel shoppingListItems={groceryList} />
+                    {effectiveShowTestFeatures && <CheckoutHandoffPanel shoppingListItems={groceryList} />}
                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3">
                       <h4 className="font-bold text-gray-900 text-sm mb-2 flex items-center gap-2">
                         <Store className="w-4 h-4 text-indigo-600" /> Shop Online Partners
@@ -9863,30 +9932,31 @@ const App = () => {
                         <Package className="w-4 h-4" /> Amazon Fresh
                       </button>
                     </div>
-                    <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between my-3">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
-                        <Store className="w-4 h-4" />
+                    {effectiveShowTestFeatures && (
+                      <div className="bg-white dark:bg-[#161618] p-4 rounded-2xl border border-stone-200 dark:border-zinc-800 flex items-center justify-between my-3">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                            <Store className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <h4 className="text-xs font-bold text-stone-900 dark:text-zinc-100">Connected Retailer Accounts</h4>
+                            <p className="text-[10px] text-stone-500 dark:text-zinc-400">Manage loyalty cards & digital links</p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => window.dispatchEvent(new CustomEvent("openRetailerAccounts"))}
+                          className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          Manage
+                        </button>
+                        <button
+                          onClick={() => window.dispatchEvent(new CustomEvent("openRecentPurchases"))}
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2"
+                        >
+                          Sync Recent Store Purchases
+                        </button>
                       </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-gray-900">Connected Retailer Accounts</h4>
-                        <p className="text-[10px] text-gray-400">Manage loyalty cards & digital links</p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => window.dispatchEvent(new CustomEvent("openRetailerAccounts"))}
-                      className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-xl text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      Manage
-                    </button>
-                    <button
-                        onClick={() => window.dispatchEvent(new CustomEvent("openRecentPurchases"))}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2"
-                      >
-                        🧾 Sync Recent Store Purchases
-                    </button> 
-                    
-                  </div>
+                    )}
                   </div>
                   
                 </div>
@@ -9914,29 +9984,31 @@ const App = () => {
                       </p>
                     </div>
 
-                    <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between my-3">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
-                          <Store className="w-4 h-4" />
+                    {effectiveShowTestFeatures && (
+                      <div className="bg-white dark:bg-[#161618] p-4 rounded-2xl border border-stone-200 dark:border-zinc-800 flex items-center justify-between my-3">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                            <Store className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <h4 className="text-xs font-bold text-stone-900 dark:text-zinc-100">Connected Retailer Accounts</h4>
+                            <p className="text-[10px] text-stone-500 dark:text-zinc-400">Manage loyalty cards & digital links</p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="text-xs font-bold text-gray-900">Connected Retailer Accounts</h4>
-                          <p className="text-[10px] text-gray-400">Manage loyalty cards & digital links</p>
-                        </div>
+                        <button
+                          onClick={() => window.dispatchEvent(new CustomEvent("openRetailerAccounts"))}
+                          className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          Manage
+                        </button>
+                        <button
+                          onClick={() => window.dispatchEvent(new CustomEvent("openRecentPurchases"))}
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2"
+                        >
+                          Sync Recent Store Purchases
+                        </button>
                       </div>
-                      <button
-                        onClick={() => window.dispatchEvent(new CustomEvent("openRetailerAccounts"))}
-                        className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-xl text-xs font-bold transition-colors cursor-pointer"
-                      >
-                        Manage
-                      </button>
-                      <button
-                        onClick={() => window.dispatchEvent(new CustomEvent("openRecentPurchases"))}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2"
-                      >
-                        🧾 Sync Recent Store Purchases
-                      </button>
-                    </div>
+                    )}
 
                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                       <h4 className="font-bold text-gray-900 text-sm mb-3 flex items-center gap-2">
@@ -10424,8 +10496,8 @@ const App = () => {
       />
 
       {/* Render as a layered overlay on top of the main UI */}
-      {showMealPrep && (
-        <MealPrepView 
+      {showMealPrep && effectiveShowTestFeatures && (
+        <MealPrepView
           onClose={() => setShowMealPrep(false)} 
           recipes={aiRecipes || communityRecipes || []}
           pantryItems={inventory || []}
@@ -10509,19 +10581,20 @@ const App = () => {
           onViewAuthor={handleViewAuthorProfile}
           selectedForCompare={selectedForCompare}
           onToggleCompare={(recipe) => {
-            setSelectedForCompare(prev => {
-              if (prev.some(r => r.title === recipe.title)) {
-                return prev.filter(r => r.title !== recipe.title);
-              }
-              if (prev.length >= 3) {
-                alert("You can compare up to 3 recipes at once.");
-                return prev;
-              }
-              return [...prev, recipe];
-            });
+          setSelectedForCompare(prev => {
+          if (prev.some(r => r.title === recipe.title)) {
+          return prev.filter(r => r.title !== recipe.title);
+          }
+          if (prev.length >= 3) {
+          alert("You can compare up to 3 recipes at once.");
+          return prev;
+          }
+          return [...prev, recipe];
+          });
           }}
           onOpenMatchBreakdown={(recipe) => setActiveMatchRecipe(recipe)}
-        />
+          onTogglePin={handleTogglePin}
+          />
       )}
 
       
@@ -10609,12 +10682,12 @@ const App = () => {
 
 
       {/* Desktop Left Sidebar Navigation */}
-      <nav className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-64 bg-white border-r border-gray-200 p-6 z-30 shadow-sm">
+      <nav className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-64 bg-white dark:bg-[#161618] border-r border-stone-200 dark:border-zinc-800 p-6 z-30">
         <div className="flex items-center gap-2 mb-8">
-          <div className="p-2 bg-indigo-600 rounded-lg">
+          <div className="p-2 bg-emerald-600 dark:bg-emerald-500 rounded-lg">
             <Utensils className="text-white w-5 h-5" />
           </div>
-          <h1 className="text-xl font-black text-gray-900 tracking-tight">Pantry Chef</h1>
+          <h1 className="text-xl font-black text-stone-900 dark:text-zinc-100 tracking-tight">Pantry Chef</h1>
         </div>
         
         <div className="space-y-2 flex-1">
@@ -10671,9 +10744,9 @@ const App = () => {
       </nav>
 
       {/* Mobile Bottom Navigation (Hidden on desktop/tablet) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-gray-200 z-30 shadow-up py-3">
-        <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-white via-white/90 to-transparent pointer-events-none z-20 flex items-center justify-end pr-1">
-          <div className="w-1 h-6 bg-indigo-500/30 rounded-full blur-[1px] animate-pulse" />
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-[#161618]/95 backdrop-blur-xl border-t border-stone-200 dark:border-zinc-800 z-30 shadow-up py-3">
+        <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-white dark:from-[#161618] via-white/90 dark:via-[#161618]/90 to-transparent pointer-events-none z-20 flex items-center justify-end pr-1">
+          <div className="w-1 h-6 bg-emerald-500/30 rounded-full blur-[1px] animate-pulse" />
         </div>
 
         <div className="flex items-center overflow-x-auto no-scrollbar gap-1 max-w-md mx-auto px-3 pr-14">
@@ -11017,7 +11090,7 @@ const App = () => {
         />
       )}
 
-      {showRetailerModal && (
+      {showRetailerModal && effectiveShowTestFeatures && (
         <RetailerAccountsModal
           onClose={() => setShowRetailerModal(false)}
           db={db}
