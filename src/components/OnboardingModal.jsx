@@ -1,17 +1,80 @@
-import React, { useState } from "react";
-import { 
-  ChefHat, 
-  UserCircle, 
-  Scan, 
-  Speaker, 
-  CheckCircle, 
-  Plus, 
-  X 
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChefHat,
+  UserCircle,
+  Scan,
+  Speaker,
+  CheckCircle,
+  Plus,
+  X,
+  AlertTriangle
 } from "lucide-react";
 import { resizeImage } from "../utils/formatters";
 
-const OnboardingModal = ({ isOpen, onClose, onSavePreferences, onAddToPantry, onScanReceipt }) => {
+const FloatingInput = ({
+  id,
+  label,
+  type = "text",
+  value,
+  onChange,
+  maxLength,
+  helperText
+}) => (
+  <div>
+    <div className="relative">
+      <input
+        id={id}
+        type={type}
+        value={value}
+        onChange={onChange}
+        maxLength={maxLength}
+        placeholder=" "
+        className="peer w-full px-3 pt-5 pb-2 bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-xl text-xs text-stone-900 dark:text-zinc-100 outline-none focus:border-emerald-600 dark:focus:border-emerald-500 transition-colors"
+      />
+      <label
+        htmlFor={id}
+        className="absolute left-3 top-3.5 text-xs text-stone-500 dark:text-zinc-400 pointer-events-none transition-all duration-150 origin-left peer-focus:top-1.5 peer-focus:text-[9px] peer-focus:font-bold peer-focus:uppercase peer-focus:text-emerald-700 dark:peer-focus:text-emerald-400 peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-[9px] peer-[:not(:placeholder-shown)]:font-bold peer-[:not(:placeholder-shown)]:uppercase"
+      >
+        {label}
+      </label>
+    </div>
+    {helperText && (
+      <p className="text-[9px] text-stone-400 dark:text-zinc-500 mt-1 px-1">{helperText}</p>
+    )}
+  </div>
+);
+
+const DEFAULT_CUISINES = {
+  American: 3,
+  "Soul Food": 4,
+  Mexican: 3,
+  Italian: 3,
+  Asian: 3,
+  Indian: 3,
+  Mediterranean: 3,
+  Thai: 3,
+  Caribbean: 3,
+  French: 3,
+  Chinese: 3,
+  Greek: 3,
+  German: 3,
+  Filipino: 3,
+  Japanese: 3
+};
+
+const OnboardingModal = ({
+  isOpen,
+  onClose,
+  onSavePreferences,
+  onAddToPantry,
+  onScanReceipt,
+  userId = "guest"
+}) => {
+  const draftKey = `pantry_chef_onboarding_draft_${userId}`;
   const [step, setStep] = useState(1);
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const hasLoadedDraft = useRef(false);
   
   // Frame 2: Personal Info & Extended Metadata
   const [firstName, setFirstName] = useState("");
@@ -45,9 +108,119 @@ const OnboardingModal = ({ isOpen, onClose, onSavePreferences, onAddToPantry, on
     Japanese: 3
   });
 
-  // Frame 4: Pantry Seeding
+  // Step 5: Pantry Seeding
   const [addedStaples, setAddedStaples] = useState([]);
   const [activeCategoryTab, setActiveCategoryTab] = useState("Pantry & Grains");
+
+  // Restore saved draft when modal opens
+  useEffect(() => {
+    if (!isOpen || hasLoadedDraft.current) return;
+    hasLoadedDraft.current = true;
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d.step) setStep(d.step);
+        if (typeof d.firstName === "string") setFirstName(d.firstName);
+        if (typeof d.lastName === "string") setLastName(d.lastName);
+        if (typeof d.name === "string") setName(d.name);
+        if (typeof d.email === "string") setEmail(d.email);
+        if (typeof d.zipCode === "string") setZipCode(d.zipCode);
+        if (d.profilePhoto) setProfilePhoto(d.profilePhoto);
+        if (d.householdSize) setHouseholdSize(d.householdSize);
+        if (Array.isArray(d.selectedDiets)) setSelectedDiets(d.selectedDiets);
+        if (Array.isArray(d.selectedEquipment)) setSelectedEquipment(d.selectedEquipment);
+        if (d.cuisinePreferences) setCuisinePreferences(d.cuisinePreferences);
+        if (Array.isArray(d.addedStaples)) setAddedStaples(d.addedStaples);
+        setDraftRestored(true);
+      }
+    } catch {
+      // Ignore corrupt storage
+    }
+  }, [isOpen, draftKey]);
+
+  // Compute exact changes for exit confirmation
+  const changedSummary = useMemo(() => {
+    const items = [];
+    const profileFields = [];
+    if (name.trim()) profileFields.push("Display Name");
+    if (firstName.trim()) profileFields.push("First Name");
+    if (lastName.trim()) profileFields.push("Last Name");
+    if (zipCode.trim()) profileFields.push("Zip Code");
+    if (email.trim()) profileFields.push("Email");
+    if (profilePhoto) profileFields.push("Profile Photo");
+    if (profileFields.length) items.push(`Profile: ${profileFields.join(", ")}`);
+
+    if (householdSize !== "2 People" || selectedEquipment.length > 0) {
+      const parts = [];
+      if (householdSize !== "2 People") parts.push(`Household (${householdSize})`);
+      if (selectedEquipment.length > 0) parts.push(`${selectedEquipment.length} appliance(s)`);
+      items.push(`Your Kitchen: ${parts.join(", ")}`);
+    }
+
+    const cuisinesChanged = Object.keys(DEFAULT_CUISINES).filter(
+      (k) => cuisinePreferences[k] !== DEFAULT_CUISINES[k]
+    );
+    if (selectedDiets.length > 0 || cuisinesChanged.length > 0) {
+      const parts = [];
+      if (selectedDiets.length > 0) parts.push(`${selectedDiets.length} diet(s)`);
+      if (cuisinesChanged.length > 0) parts.push(`${cuisinesChanged.length} cuisine weight(s)`);
+      items.push(`Your Taste: ${parts.join(", ")}`);
+    }
+
+    if (addedStaples.length > 0) {
+      const preview = addedStaples.slice(0, 6).join(", ");
+      const extra = addedStaples.length > 6 ? ` +${addedStaples.length - 6} more` : "";
+      items.push(`Initial Pantry (${addedStaples.length}): ${preview}${extra}`);
+    }
+    return items;
+  }, [name, firstName, lastName, zipCode, email, profilePhoto, householdSize, selectedEquipment, selectedDiets, cuisinePreferences, addedStaples]);
+
+  // Auto-save draft whenever any field changes
+  useEffect(() => {
+    if (!isOpen || !hasLoadedDraft.current) return;
+    if (changedSummary.length === 0 && step === 1) return;
+    try {
+      localStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          step,
+          firstName,
+          lastName,
+          name,
+          email,
+          zipCode,
+          profilePhoto,
+          householdSize,
+          selectedDiets,
+          selectedEquipment,
+          cuisinePreferences,
+          addedStaples
+        })
+      );
+    } catch {
+      // Ignore quota errors
+    }
+  }, [isOpen, draftKey, changedSummary.length, step, firstName, lastName, name, email, zipCode, profilePhoto, householdSize, selectedDiets, selectedEquipment, cuisinePreferences, addedStaples]);
+
+  const clearDraftAndClose = () => {
+    try {
+      localStorage.removeItem(draftKey);
+    } catch {
+      // Ignore
+    }
+    setShowDiscardConfirm(false);
+    hasLoadedDraft.current = false;
+    onClose();
+  };
+
+  const handleRequestClose = () => {
+    if (changedSummary.length > 0) {
+      setShowDiscardConfirm(true);
+    } else {
+      clearDraftAndClose();
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -146,23 +319,25 @@ const OnboardingModal = ({ isOpen, onClose, onSavePreferences, onAddToPantry, on
     setCuisinePreferences((prev) => ({ ...prev, [cuisine]: parseInt(val, 10) }));
   };
 
-  const handleQuickAddStaple = (stapleItem) => {
+  const handleToggleStaple = (stapleItem) => {
     const canonicalName = stapleItem.base || stapleItem.name;
-    if (!addedStaples.includes(canonicalName)) {
-      setAddedStaples((prev) => [...prev, canonicalName]);
-      if (onAddToPantry) onAddToPantry(canonicalName);
-    }
+    setAddedStaples((prev) =>
+      prev.includes(canonicalName)
+        ? prev.filter((item) => item !== canonicalName)
+        : [...prev, canonicalName]
+    );
   };
 
   const handleFinish = () => {
+    if (onAddToPantry && addedStaples.length > 0) {
+      addedStaples.forEach((item) => onAddToPantry(item));
+    }
     onSavePreferences({
       firstName,
       lastName,
       name: name.trim() || `${firstName} ${lastName}`.trim() || "Chef",
       email,
       zipCode,
-      instagram,
-      tiktok,
       image: profilePhoto,
       avatar: profilePhoto,
       householdSize,
@@ -170,7 +345,7 @@ const OnboardingModal = ({ isOpen, onClose, onSavePreferences, onAddToPantry, on
       equipment: selectedEquipment,
       cuisinePreferences
     });
-    onClose();
+    clearDraftAndClose();
   };
 
   const handlePhotoUpload = async (e) => {
@@ -181,411 +356,501 @@ const OnboardingModal = ({ isOpen, onClose, onSavePreferences, onAddToPantry, on
     }
   };
 
+  const stepTitles = {
+    1: "Introduction",
+    2: "Identity & Contact",
+    3: "Your Kitchen",
+    4: "Your Taste",
+    5: "Initial Pantry"
+  };
+
   return (
-    <div className="fixed inset-0 bg-black/70 z-[80] flex items-center justify-center p-4 animate-in fade-in">
-      <div className="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-5 animate-in slide-in-from-bottom max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4 animate-in fade-in">
+      <div className="relative bg-white dark:bg-[#161618] w-full max-w-lg rounded-3xl shadow-2xl border border-stone-200 dark:border-zinc-800 max-h-[92vh] flex flex-col overflow-hidden">
         
-        {/* Header & Step Indicator */}
-        <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-indigo-100 text-indigo-600 rounded-2xl">
-              <ChefHat className="w-6 h-6" />
+        {/* Unsaved Changes Confirmation Overlay */}
+        {showDiscardConfirm && (
+          <div className="absolute inset-0 bg-black/60 z-30 flex items-center justify-center p-5 animate-in fade-in">
+            <div className="bg-white dark:bg-[#161618] border border-stone-200 dark:border-zinc-800 rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm text-stone-900 dark:text-zinc-100">Discard unsaved changes?</h4>
+                  <p className="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">
+                    Closing now will clear the draft progress listed below:
+                  </p>
+                </div>
+              </div>
+              <ul className="bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl p-3 space-y-1.5 text-[11px] text-stone-700 dark:text-zinc-200 max-h-36 overflow-y-auto">
+                {changedSummary.map((line, i) => (
+                  <li key={i} className="leading-snug">• {line}</li>
+                ))}
+              </ul>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowDiscardConfirm(false)}
+                  className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer transition-colors"
+                >
+                  Keep Editing
+                </button>
+                <button
+                  type="button"
+                  onClick={clearDraftAndClose}
+                  className="py-2.5 px-4 bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 text-rose-600 dark:text-rose-400 font-bold text-xs rounded-xl cursor-pointer transition-colors"
+                >
+                  Discard
+                </button>
+              </div>
             </div>
-            <div>
-              <h3 className="font-black text-base text-gray-900 leading-tight">Welcome to Pantry Chef</h3>
-              <p className="text-[10px] text-indigo-600 font-bold uppercase tracking-wider">
-                Step {step} of 4 • {step === 1 ? "Introduction" : step === 2 ? "Personal Info" : step === 3 ? "Cooking Profile" : "Initial Pantry"}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onClose}
-              className="text-xs font-bold text-gray-400 hover:text-gray-700 cursor-pointer px-2 py-1 bg-gray-50 rounded-lg"
-            >
-              Skip for now
-            </button>
-            <button 
-              onClick={onClose} 
-              className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Progress Bar */}
-        <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
-          <div 
-            className="bg-indigo-600 h-full transition-all duration-300"
-            style={{ width: `${(step / 4) * 100}%` }}
-          ></div>
-        </div>
-
-        {/* FRAME 1: Welcome & Intended Use */}
-        {step === 1 && (
-          <div className="space-y-4 animate-in fade-in text-center py-2">
-            <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
-              <ChefHat className="w-8 h-8" />
-            </div>
-            <div className="space-y-2">
-              <h4 className="font-black text-lg text-gray-900">Your First Step to Smarter Cooking</h4>
-              <p className="text-xs text-gray-600 leading-relaxed max-w-sm mx-auto">
-                Pantry Chef is built to help you waste less and save more. Filling out your profile upfront allows the assistant to customize meal plans, dietary guardrails, and pantry calculations to your kitchen.
-              </p>
-            </div>
-            <div className="p-3 bg-gray-50 rounded-2xl border border-gray-100 text-[11px] text-gray-500">
-              You can adjust or expand any of these preferences anytime inside your Settings Profile.
-            </div>
-            <button
-              onClick={() => setStep(2)}
-              className="w-full py-3.5 bg-indigo-600 text-white font-bold text-xs rounded-2xl shadow-md hover:bg-indigo-700 cursor-pointer"
-            >
-              Get Started →
-            </button>
           </div>
         )}
 
-        {/* FRAME 2: Personal Information */}
-        {step === 2 && (
-          <div className="space-y-4 animate-in fade-in">
-            <div className="text-center">
-              <h4 className="font-bold text-sm text-gray-900">Personal Information</h4>
-              <p className="text-xs text-gray-500">Setup your identity and location for localized store deals and tailored feeds.</p>
-            </div>
-
-            {/* First & Last Name */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">First Name</label>
-                <input
-                  type="text"
-                  placeholder="First name"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-500 text-gray-900"
-                />
+        {/* Sticky Header & Progress Bar */}
+        <div className="p-5 pb-3 border-b border-stone-200 dark:border-zinc-800 space-y-3 shrink-0 bg-white dark:bg-[#161618]">
+          <div className="flex items-center justify-between gap-2">
+            {step === 1 ? (
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-2xl">
+                  <ChefHat className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-black text-base text-stone-900 dark:text-zinc-100 leading-tight">Welcome to Pantry Chef</h3>
+                  <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider">
+                    Step {step} of 5 • {stepTitles[step]}
+                  </p>
+                </div>
               </div>
+            ) : (
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Last Name</label>
-                <input
-                  type="text"
-                  placeholder="Last name"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-500 text-gray-900"
-                />
+                <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider">
+                  Step {step} of 5 • {stepTitles[step]}
+                </p>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleRequestClose}
+                className="text-xs font-bold text-stone-500 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 cursor-pointer px-2.5 py-1 bg-stone-100 dark:bg-zinc-800 rounded-lg transition-colors"
+              >
+                Skip for now
+              </button>
+              <button
+                type="button"
+                onClick={handleRequestClose}
+                className="p-1.5 text-stone-400 hover:text-stone-700 dark:hover:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-full cursor-pointer transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="w-full bg-stone-100 dark:bg-zinc-800 rounded-full h-1.5 overflow-hidden">
+            <div
+              className="bg-emerald-600 dark:bg-emerald-500 h-full transition-all duration-300 ease-out"
+              style={{ width: `${(step / 5) * 100}%` }}
+            />
+          </div>
+
+          {draftRestored && (
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[10px] text-emerald-800 dark:text-emerald-200">
+              <span className="font-semibold">Progress restored from your last session.</span>
+              <button
+                type="button"
+                onClick={() => setDraftRestored(false)}
+                className="font-bold underline cursor-pointer ml-2"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Scrollable Middle Content */}
+        <div className="p-5 overflow-y-auto flex-1">
+          {/* STEP 1: Welcome & Core Purpose */}
+          {step === 1 && (
+            <div className="space-y-4 animate-in fade-in text-center py-3">
+              <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-200 dark:border-emerald-800">
+                <ChefHat className="w-8 h-8" />
+              </div>
+              <div className="space-y-2">
+                <h4 className="font-black text-xl text-stone-900 dark:text-zinc-100 leading-tight">
+                  Cook What You Already Own. Waste Less.
+                </h4>
+                <p className="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed max-w-sm mx-auto">
+                  Stop throwing groceries away and recover your food spend. In two quick minutes, we will match recipes, timers, and expiration alerts to your actual kitchen.
+                </p>
+              </div>
+              <div className="p-3 bg-stone-50 dark:bg-zinc-900 rounded-2xl border border-stone-200 dark:border-zinc-800 text-[11px] text-stone-500 dark:text-zinc-400">
+                Your progress auto-saves as you go, and you can adjust anything later in Settings Profile.
               </div>
             </div>
+          )}
 
-            {/* Display Name & Zip Code */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Display Name (Chef Name)</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Chef Ishon"
+          {/* STEP 2: Identity & Contact (Public Group + Private Group with Floating Labels) */}
+          {step === 2 && (
+            <div className="space-y-4 animate-in fade-in">
+              <div className="text-center">
+                <h4 className="font-bold text-sm text-stone-900 dark:text-zinc-100">Identity & Contact</h4>
+                <p className="text-xs text-stone-500 dark:text-zinc-400">Set up your public chef identity and private account details.</p>
+              </div>
+
+              {/* Group 1: Public Profile (Photo + Display Name) */}
+              <div className="bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
+                <p className="text-[9px] font-bold uppercase tracking-wider text-stone-400 dark:text-zinc-500 text-center">
+                  Visible on your profile
+                </p>
+                <div className="flex flex-col items-center gap-2">
+                  <label className="cursor-pointer group relative">
+                    <div className="w-16 h-16 rounded-full bg-white dark:bg-[#161618] border-2 border-dashed border-stone-300 dark:border-zinc-700 group-hover:border-emerald-500 overflow-hidden flex items-center justify-center transition-colors">
+                      {profilePhoto ? (
+                        <img src={profilePhoto} alt="Preview" className="w-full h-full object-cover" />
+                      ) : (
+                        <UserCircle className="w-8 h-8 text-stone-400 dark:text-zinc-500" />
+                      )}
+                    </div>
+                    <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                  </label>
+                  <label className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold hover:underline cursor-pointer">
+                    {profilePhoto ? "Change photo" : "Upload profile photo"}
+                    <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                  </label>
+                </div>
+                <FloatingInput
+                  id="onboard-display-name"
+                  label="Display Name (Chef Name)"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-500 text-gray-900"
                 />
               </div>
-              <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Zip Code</label>
-                <input
-                  type="text"
-                  placeholder="e.g. 92543"
-                  maxLength={5}
-                  value={zipCode}
-                  onChange={(e) => setZipCode(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-500 text-gray-900"
-                />
-                <span className="text-[8px] text-gray-400">Used for grocery deals & local pricing</span>
-              </div>
-            </div>
 
-            <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Email Address</label>
-              <input
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-500 text-gray-900"
-              />
-              <p className="text-[9px] text-gray-400 mt-0.5">
-                🔒 Strictly used for login authentication, approval alerts, and notifications.
-              </p>
-            </div>
-
-            {/* Social Handles */}
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <label className="text-[10px] font-bold text-gray-500 uppercase">Social Handles</label>
-                <span className="text-[9px] text-gray-400">Optional: links on community cards</span>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  placeholder="Instagram @username"
-                  value={instagram}
-                  onChange={(e) => setInstagram(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-500 text-gray-900"
-                />
-                <input
-                  type="text"
-                  placeholder="TikTok @username"
-                  value={tiktok}
-                  onChange={(e) => setTiktok(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-500 text-gray-900"
-                />
-              </div>
-            </div>
-
-            {/* Profile Photo */}
-            <div className="flex items-center gap-3 bg-gray-50 p-3 rounded-2xl border border-gray-200">
-              <div className="w-12 h-12 rounded-full bg-white border border-gray-300 overflow-hidden flex items-center justify-center shrink-0">
-                {profilePhoto ? (
-                  <img src={profilePhoto} alt="Preview" className="w-full h-full object-cover" />
-                ) : (
-                  <UserCircle className="w-6 h-6 text-gray-400" />
-                )}
-              </div>
-              <div className="flex-1">
-                <label className="block text-xs font-bold text-gray-800">Profile Photo</label>
-                <label className="text-[10px] text-indigo-600 font-bold hover:underline cursor-pointer">
-                  Upload image...
-                  <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-                </label>
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-2">
-              <button
-                onClick={() => setStep(1)}
-                className="py-2.5 px-4 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-200 cursor-pointer"
-              >
-                ← Back
-              </button>
-              <button
-                onClick={() => setStep(3)}
-                className="flex-1 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-indigo-700 cursor-pointer"
-              >
-                Next: Cooking Profile →
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* FRAME 3: Cooking Profile & Capabilities */}
-        {step === 3 && (
-          <div className="space-y-4 animate-in fade-in">
-            <div className="text-center">
-              <h4 className="font-bold text-sm text-gray-900">Your Cooking Profile</h4>
-              <p className="text-xs text-gray-500 leading-relaxed max-w-sm mx-auto">
-                Recipes and meal plans will automatically scale to your headcount and prioritize equipment you actually own.
-              </p>
-            </div>
-
-            {/* Household Size */}
-            <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1.5">Household / Serving Size</label>
-              <div className="grid grid-cols-4 gap-2">
-                {householdOptions.map((opt) => (
-                  <button
-                    key={opt.val}
-                    type="button"
-                    onClick={() => setHouseholdSize(opt.label)}
-                    className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                      householdSize === opt.label
-                        ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Dietary Preferences & Allergies */}
-            <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1.5">Dietary Preferences & Allergies</label>
-              <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
-                {dietsList.map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => toggleSelection(selectedDiets, setSelectedDiets, d)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer ${
-                      selectedDiets.includes(d)
-                        ? "bg-indigo-600 text-white border-indigo-600"
-                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
-                    }`}
-                  >
-                    {d}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Cooking Equipment & Appliances */}
-            <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1.5">Cooking Equipment & Appliances</label>
-              <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
-                {equipmentList.map((eq) => (
-                  <button
-                    key={eq}
-                    type="button"
-                    onClick={() => toggleSelection(selectedEquipment, setSelectedEquipment, eq)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer ${
-                      selectedEquipment.includes(eq)
-                        ? "bg-indigo-600 text-white border-indigo-600"
-                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
-                    }`}
-                  >
-                    {eq}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Cuisine Preference Sliders */}
-            <div className="space-y-2 bg-gray-50 p-3 rounded-2xl border border-gray-200">
-              <label className="block text-[10px] font-bold text-gray-500 uppercase">Cuisine Match Weighting (1 - 5)</label>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                {Object.keys(cuisinePreferences).map((cuisine) => (
-                  <div key={cuisine} className="space-y-0.5">
-                    <div className="flex justify-between text-[11px] font-bold text-gray-700">
-                      <span>{cuisine}</span>
-                      <span className="text-indigo-600 font-mono">{cuisinePreferences[cuisine]}/5</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="1"
-                      max="5"
-                      value={cuisinePreferences[cuisine]}
-                      onChange={(e) => handleCuisineWeightChange(cuisine, e.target.value)}
-                      className="w-full accent-indigo-600 h-1 bg-gray-200 rounded-lg cursor-pointer"
+              {/* Group 2: Private Account Details */}
+              <div className="space-y-2.5">
+                <p className="text-[9px] font-bold uppercase tracking-wider text-stone-400 dark:text-zinc-500 px-1">
+                  Private account details
+                </p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <FloatingInput
+                    id="onboard-first-name"
+                    label="First Name"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                  />
+                  <FloatingInput
+                    id="onboard-last-name"
+                    label="Last Name"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="col-span-2">
+                    <FloatingInput
+                      id="onboard-email"
+                      label="Email Address"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                     />
                   </div>
-                ))}
+                  <FloatingInput
+                    id="onboard-zip"
+                    label="Zip Code"
+                    maxLength={5}
+                    value={zipCode}
+                    onChange={(e) => setZipCode(e.target.value)}
+                  />
+                </div>
+                <p className="text-[9px] text-stone-400 dark:text-zinc-500 px-1">
+                  Email is strictly for login and alerts. Zip code helps estimate local grocery pricing.
+                </p>
               </div>
             </div>
+          )}
 
-            <div className="flex gap-2 pt-1">
-              <button
-                onClick={() => setStep(2)}
-                className="py-2.5 px-4 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-200 cursor-pointer"
-              >
-                ← Back
-              </button>
-              <button
-                onClick={() => setStep(4)}
-                className="flex-1 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-indigo-700 cursor-pointer"
-              >
-                Next: Initial Pantry →
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* FRAME 4: Stock Your Initial Pantry */}
-        {step === 4 && (
-          <div className="space-y-4 animate-in fade-in">
-            <div className="text-center space-y-1">
-              <h4 className="font-bold text-sm text-gray-900">Stock Your Initial Pantry</h4>
-              <p className="text-xs text-gray-500 leading-relaxed">
-                Add your common baseline items now so the AI can calculate your initial ingredient match rates.
-              </p>
-            </div>
-
-            {/* Ingestion Shortcuts */}
-            <div className="grid grid-cols-2 gap-2">
-              <label className="bg-indigo-50 border border-indigo-100 p-2.5 rounded-xl cursor-pointer flex flex-col items-center justify-center text-center hover:bg-indigo-100 transition-colors">
-                <Scan className="w-4 h-4 text-indigo-600 mb-0.5" />
-                <span className="text-xs font-bold text-indigo-900">Scan Receipt</span>
-                <span className="text-[8px] text-indigo-500">Quick automated import</span>
-                <input type="file" capture="environment" onChange={onScanReceipt} className="hidden" />
-              </label>
-
-              <div className="bg-purple-50 border border-purple-100 p-2.5 rounded-xl flex flex-col items-center justify-center text-center">
-                <Speaker className="w-4 h-4 text-purple-600 mb-0.5" />
-                <span className="text-xs font-bold text-purple-900">Voice Input</span>
-                <span className="text-[8px] text-purple-500">Available inside app</span>
-              </div>
-            </div>
-
-            {/* Category Tabs */}
-            <div className="space-y-2">
-              <div className="flex md:flex-wrap overflow-x-auto md:overflow-visible gap-1 pb-1 md:pb-0 scrollbar-hide border-b border-gray-100">
-                {Object.keys(categorizedStaples).map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setActiveCategoryTab(cat)}
-                    className={`px-3 py-1.5 text-[10px] md:text-xs font-bold whitespace-nowrap md:whitespace-normal rounded-lg transition-all cursor-pointer ${
-                      activeCategoryTab === cat
-                        ? "bg-indigo-600 text-white shadow-xs"
-                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+          {/* STEP 3: Your Kitchen (Household & Equipment) */}
+          {step === 3 && (
+            <div className="space-y-5 animate-in fade-in">
+              <div className="text-center">
+                <h4 className="font-bold text-sm text-stone-900 dark:text-zinc-100">Your Kitchen</h4>
+                <p className="text-xs text-stone-500 dark:text-zinc-400 max-w-sm mx-auto">
+                  Recipes scale to your headcount and prioritize tools you actually own.
+                </p>
               </div>
 
-              {/* Items Grid */}
-              <div className="bg-gray-50 p-3 rounded-2xl border border-gray-200 min-h-[140px] max-h-[190px] overflow-y-auto">
-                <div className="flex justify-between items-center mb-2 px-1">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase">{activeCategoryTab}</span>
-                  {addedStaples.length > 0 && (
-                    <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
-                      {addedStaples.length} Added
+              <div>
+                <label className="block text-[10px] font-bold text-stone-500 dark:text-zinc-400 uppercase mb-2">
+                  Household / Serving Size
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {householdOptions.map((opt) => (
+                    <button
+                      key={opt.val}
+                      type="button"
+                      onClick={() => setHouseholdSize(opt.label)}
+                      className={`py-2.5 rounded-xl text-xs font-bold border transition-all active:scale-95 cursor-pointer ${
+                        householdSize === opt.label
+                          ? "bg-emerald-600 text-white border-emerald-600"
+                          : "bg-stone-50 dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 border-stone-200 dark:border-zinc-700 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="text-[10px] font-bold text-stone-500 dark:text-zinc-400 uppercase">
+                    Cooking Equipment & Appliances
+                  </label>
+                  {selectedEquipment.length > 0 && (
+                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                      {selectedEquipment.length} selected
                     </span>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {categorizedStaples[activeCategoryTab].map((s) => {
-                    const canonicalName = s.base || s.name;
-                    const isAdded = addedStaples.includes(canonicalName);
-                    return (
-                      <button
-                        key={s.name}
-                        type="button"
-                        onClick={() => handleQuickAddStaple(s)}
-                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-medium border transition-all cursor-pointer flex items-center gap-1 ${
-                          isAdded
-                            ? "bg-green-100 text-green-800 border-green-300 font-bold"
-                            : "bg-white text-gray-700 border-gray-200 hover:bg-gray-100"
-                        }`}
-                      >
-                        {isAdded ? <CheckCircle className="w-3 h-3 text-green-600 shrink-0" /> : <Plus className="w-3 h-3 text-gray-400 shrink-0" />}
-                        <span className="truncate max-w-[190px]">{s.name}</span>
-                      </button>
-                    );
-                  })}
+                  {equipmentList.map((eq) => (
+                    <button
+                      key={eq}
+                      type="button"
+                      onClick={() => toggleSelection(selectedEquipment, setSelectedEquipment, eq)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all active:scale-95 cursor-pointer ${
+                        selectedEquipment.includes(eq)
+                          ? "bg-emerald-600 text-white border-emerald-600"
+                          : "bg-stone-50 dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 border-stone-200 dark:border-zinc-700 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                      }`}
+                    >
+                      {eq}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
+          )}
 
-            <div className="flex gap-2 pt-1">
-              <button
-                onClick={() => setStep(3)}
-                className="py-2.5 px-4 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-200 cursor-pointer"
-              >
-                ← Back
-              </button>
-              <button
-                onClick={handleFinish}
-                className="flex-1 py-3 bg-green-600 text-white font-bold text-xs rounded-xl shadow-lg hover:bg-green-700 active:scale-95 transition-all cursor-pointer"
-              >
-                🎉 Complete Setup & View Tailored Recipes
-              </button>
+          {/* STEP 4: Your Taste (Diet & Cuisines) */}
+          {step === 4 && (
+            <div className="space-y-5 animate-in fade-in">
+              <div className="text-center">
+                <h4 className="font-bold text-sm text-stone-900 dark:text-zinc-100">Your Taste</h4>
+                <p className="text-xs text-stone-500 dark:text-zinc-400 max-w-sm mx-auto">
+                  Set dietary guardrails and dial in the cuisines you cook most.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-stone-500 dark:text-zinc-400 uppercase mb-2">
+                  Dietary Preferences & Allergies
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {dietsList.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => toggleSelection(selectedDiets, setSelectedDiets, d)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all active:scale-95 cursor-pointer ${
+                        selectedDiets.includes(d)
+                          ? "bg-emerald-600 text-white border-emerald-600"
+                          : "bg-stone-50 dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 border-stone-200 dark:border-zinc-700 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2.5 bg-stone-50 dark:bg-zinc-900 p-3.5 rounded-2xl border border-stone-200 dark:border-zinc-800">
+                <label className="block text-[10px] font-bold text-stone-500 dark:text-zinc-400 uppercase">
+                  Cuisine Match Weighting (1 - 5)
+                </label>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+                  {Object.keys(cuisinePreferences).map((cuisine) => (
+                    <div key={cuisine} className="space-y-0.5">
+                      <div className="flex justify-between text-[11px] font-bold text-stone-700 dark:text-zinc-200">
+                        <span>{cuisine}</span>
+                        <span className="text-emerald-700 dark:text-emerald-400 font-mono">
+                          {cuisinePreferences[cuisine]}/5
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min="1"
+                        max="5"
+                        value={cuisinePreferences[cuisine]}
+                        onChange={(e) => handleCuisineWeightChange(cuisine, e.target.value)}
+                        className="w-full accent-emerald-600 h-1 bg-stone-200 dark:bg-zinc-700 rounded-lg cursor-pointer"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
+          {/* STEP 5: Stock Your Initial Pantry */}
+          {step === 5 && (
+            <div className="space-y-4 animate-in fade-in">
+              <div className="text-center space-y-1">
+                <h4 className="font-bold text-sm text-stone-900 dark:text-zinc-100">Stock Your Initial Pantry</h4>
+                <p className="text-xs text-stone-500 dark:text-zinc-400 leading-relaxed">
+                  Tap staples to add them (tap again to remove). We save your batch when you finish setup.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <label className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-2.5 rounded-xl cursor-pointer flex flex-col items-center justify-center text-center hover:bg-emerald-100 dark:hover:bg-emerald-950/60 transition-colors">
+                  <Scan className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mb-0.5" />
+                  <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200">Import / Scan Receipt</span>
+                  <span className="text-[9px] text-emerald-700 dark:text-emerald-400">Quick automated import</span>
+                  <input type="file" capture="environment" onChange={onScanReceipt} className="hidden" />
+                </label>
+
+                <div className="bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-2.5 rounded-xl flex flex-col items-center justify-center text-center">
+                  <Speaker className="w-4 h-4 text-stone-500 dark:text-zinc-400 mb-0.5" />
+                  <span className="text-xs font-bold text-stone-700 dark:text-zinc-200">Add by Voice</span>
+                  <span className="text-[9px] text-stone-400 dark:text-zinc-500">Available inside app</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex md:flex-wrap overflow-x-auto md:overflow-visible gap-1 pb-1 md:pb-0 scrollbar-hide border-b border-stone-200 dark:border-zinc-800">
+                  {Object.keys(categorizedStaples).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setActiveCategoryTab(cat)}
+                      className={`px-3 py-1.5 text-[10px] md:text-xs font-bold whitespace-nowrap md:whitespace-normal rounded-lg transition-all cursor-pointer ${
+                        activeCategoryTab === cat
+                          ? "bg-emerald-600 text-white"
+                          : "bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 hover:bg-stone-200 dark:hover:bg-zinc-700"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="bg-stone-50 dark:bg-zinc-900 p-3 rounded-2xl border border-stone-200 dark:border-zinc-800 min-h-[130px] max-h-[175px] overflow-y-auto">
+                  <div className="flex justify-between items-center mb-2 px-1">
+                    <span className="text-[10px] font-bold text-stone-400 dark:text-zinc-500 uppercase">{activeCategoryTab}</span>
+                    {addedStaples.length > 0 && (
+                      <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full">
+                        {addedStaples.length} Selected
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {categorizedStaples[activeCategoryTab].map((s) => {
+                      const canonicalName = s.base || s.name;
+                      const isAdded = addedStaples.includes(canonicalName);
+                      return (
+                        <button
+                          key={s.name}
+                          type="button"
+                          onClick={() => handleToggleStaple(s)}
+                          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-medium border transition-all active:scale-95 cursor-pointer flex items-center gap-1 ${
+                            isAdded
+                              ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-400 dark:border-emerald-700 font-bold"
+                              : "bg-white dark:bg-[#161618] text-stone-700 dark:text-zinc-200 border-stone-200 dark:border-zinc-700 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                          }`}
+                        >
+                          {isAdded ? (
+                            <CheckCircle className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          ) : (
+                            <Plus className="w-3 h-3 text-stone-400 shrink-0" />
+                          )}
+                          <span className="truncate max-w-[190px]">{s.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Added So Far Tray */}
+              {addedStaples.length > 0 && (
+                <div className="bg-white dark:bg-[#161618] border border-stone-200 dark:border-zinc-800 rounded-2xl p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
+                      Added So Far ({addedStaples.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setAddedStaples([])}
+                      className="text-[10px] font-bold text-stone-400 hover:text-rose-500 cursor-pointer"
+                    >
+                      Clear all
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto">
+                    {addedStaples.map((item) => (
+                      <span
+                        key={item}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200"
+                      >
+                        {item}
+                        <button
+                          type="button"
+                          onClick={() => setAddedStaples((prev) => prev.filter((x) => x !== item))}
+                          className="text-emerald-600 dark:text-emerald-400 hover:text-rose-600 cursor-pointer"
+                          aria-label={`Remove ${item}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Sticky Footer Navigation */}
+        <div className="p-4 border-t border-stone-200 dark:border-zinc-800 flex gap-2 shrink-0 bg-white dark:bg-[#161618]">
+          {step > 1 && (
+            <button
+              type="button"
+              onClick={() => setStep((s) => Math.max(1, s - 1))}
+              className="py-2.5 px-4 bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 font-bold text-xs rounded-xl hover:bg-stone-200 dark:hover:bg-zinc-700 cursor-pointer transition-colors"
+            >
+              ← Back
+            </button>
+          )}
+
+          {step < 5 ? (
+            <button
+              type="button"
+              onClick={() => setStep((s) => Math.min(5, s + 1))}
+              className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-bold text-xs rounded-xl cursor-pointer transition-colors"
+            >
+              {step === 1
+                ? "Get Started →"
+                : step === 2
+                ? "Next: Your Kitchen →"
+                : step === 3
+                ? "Next: Your Taste →"
+                : "Next: Initial Pantry →"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleFinish}
+              className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-bold text-xs rounded-xl active:scale-95 transition-all cursor-pointer"
+            >
+              Complete Setup & View Tailored Recipes
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

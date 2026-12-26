@@ -313,17 +313,41 @@ export default function SettingsProfile({
           </div>
           <div className="space-y-1">
             <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
-              <MapPin className="w-3 h-3 text-indigo-500" /> Zip Code
+              <MapPin className="w-3 h-3 text-emerald-600" /> Zip Code
             </label>
             <input
               type="text"
               placeholder="e.g. 92543"
-              className="w-full p-3 bg-gray-50 rounded-2xl text-xs outline-none border border-gray-200 focus:border-indigo-600 focus:bg-white transition-all font-medium text-gray-800"
+              className="w-full p-3 bg-gray-50 rounded-2xl text-xs outline-none border border-gray-200 focus:border-emerald-600 focus:bg-white transition-all font-medium text-gray-800"
               value={localProfile.zipCode || ""}
               onChange={(e) => setLocalProfile({ ...localProfile, zipCode: e.target.value })}
               maxLength={5}
               disabled={!isDemoAuthenticated}
             />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="space-y-1">
+              <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Instagram (Optional)</label>
+              <input
+                type="text"
+                placeholder="@username"
+                className="w-full p-3 bg-gray-50 rounded-2xl text-xs outline-none border border-gray-200 focus:border-emerald-600 focus:bg-white transition-all font-medium text-gray-800"
+                value={localProfile.instagram || ""}
+                onChange={(e) => setLocalProfile({ ...localProfile, instagram: e.target.value })}
+                disabled={!isDemoAuthenticated}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">TikTok (Optional)</label>
+              <input
+                type="text"
+                placeholder="@username"
+                className="w-full p-3 bg-gray-50 rounded-2xl text-xs outline-none border border-gray-200 focus:border-emerald-600 focus:bg-white transition-all font-medium text-gray-800"
+                value={localProfile.tiktok || ""}
+                onChange={(e) => setLocalProfile({ ...localProfile, tiktok: e.target.value })}
+                disabled={!isDemoAuthenticated}
+              />
+            </div>
           </div>
         </div>
       </div>

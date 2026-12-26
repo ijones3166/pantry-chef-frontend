@@ -1529,7 +1529,7 @@ const NotificationToast = ({ message, onClose }) => (
 );
 const SystemNotification = ({ title, body, onClose }) => (
   <div
-    className="fixed top-0 left-0 right-0 z-[100] p-2 animate-in slide-in-from-top duration-500"
+    className="fixed top-0 left-0 right-0 z-[120] p-2 animate-in slide-in-from-top duration-500"
     onClick={onClose}
   >
     <div className="mx-auto max-w-sm bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden border border-gray-200 cursor-pointer">
@@ -4387,6 +4387,50 @@ const WorkspaceSwitcher = ({ activeWorkspace, userWorkspaces, onSelect, onCreate
 };
 
 
+
+const PantryRowSkeleton = () => (
+  <div className="bg-white dark:bg-[#161618] border border-stone-200 dark:border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+    <div className="flex items-center gap-3 flex-1 min-w-0">
+      <div className="w-10 h-10 rounded-xl pc-shimmer shrink-0" />
+      <div className="space-y-2 flex-1 min-w-0">
+        <div className="h-3.5 w-1/2 rounded-md pc-shimmer" />
+        <div className="h-2.5 w-1/3 rounded-md pc-shimmer" />
+      </div>
+    </div>
+    <div className="h-6 w-16 rounded-full pc-shimmer shrink-0" />
+  </div>
+);
+
+const RecipeCardSkeleton = () => (
+  <div className="bg-white dark:bg-[#161618] border border-stone-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+    <div className="h-36 w-full pc-shimmer" />
+    <div className="p-4 space-y-2.5">
+      <div className="h-4 w-3/4 rounded-md pc-shimmer" />
+      <div className="h-3 w-1/2 rounded-md pc-shimmer" />
+      <div className="flex gap-2 pt-2">
+        <div className="h-6 w-16 rounded-full pc-shimmer" />
+        <div className="h-6 w-20 rounded-full pc-shimmer" />
+      </div>
+    </div>
+  </div>
+);
+
+const IntakeStatusBar = ({ status }) => {
+  if (!status) return null;
+  const label = String(status);
+  const stepText = label.toLowerCase().includes("speech")
+    ? "Step 2 of 2: Matching spoken items to your pantry"
+    : label.toLowerCase().includes("scan") || label.toLowerCase().includes("receipt")
+    ? "Processing image: extracting line items and shelf life"
+    : label;
+
+  return (
+    <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center gap-2.5 text-xs text-emerald-800 dark:text-emerald-200">
+      <div className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse shrink-0" />
+      <span className="font-semibold truncate">{stepText}</span>
+    </div>
+  );
+};
 
 // =================================================================================
 // 5. MAIN APP COMPONENT & STATE DECLARATIONS
@@ -8722,6 +8766,8 @@ const App = () => {
                 />
               </div>
 
+              {loading && status && <IntakeStatusBar status={status} />}
+
               <PermissionPromptModal
                 type={activePermissionPrompt}
                 isOpen={!!activePermissionPrompt}
@@ -8755,7 +8801,13 @@ const App = () => {
 
                   {/* Pantry View Modes */}
                   <div className="space-y-1 pb-4">
-                    {inventory.length ? (
+                    {loading && inventory.length === 0 ? (
+                      <div className="space-y-2.5">
+                        <PantryRowSkeleton />
+                        <PantryRowSkeleton />
+                        <PantryRowSkeleton />
+                      </div>
+                    ) : inventory.length ? (
                       pantryView === "matrix" ? (
                         <div className="bg-white rounded-2xl border border-gray-200 p-3 shadow-sm space-y-2 animate-in fade-in">
                           <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider px-1 flex justify-between">
@@ -9329,6 +9381,13 @@ const App = () => {
 
                           return (
                             <div className="space-y-6 pt-2">
+                              {loading && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                                  <RecipeCardSkeleton />
+                                  <RecipeCardSkeleton />
+                                  <RecipeCardSkeleton />
+                                </div>
+                              )}
                               {perfectMatches.length > 0 && (
                                 <div className="space-y-3">
                                   <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
