@@ -7639,14 +7639,14 @@ const App = () => {
   }, []);
   // Waitlist Status Real-Time Listener
   useEffect(() => {
-    if (!effectiveUserId || !db) return;
-    const unsub = onSnapshot(doc(db, `/artifacts/${appId}/public/data/waitlist`, effectiveUserId), (docSnap) => {
-      if (docSnap.exists()) {
-        setUserWaitlistStatus(docSnap.data().status || "pending");
-      }
-    });
-    return () => unsub();
-  }, [effectiveUserId, db]);
+  if (!effectiveUserId || !db) return;
+  const unsub = onSnapshot(doc(db, `/artifacts/${appId}/public/data/waitlist`, effectiveUserId), (docSnap) => {
+    if (docSnap.exists()) {
+      setUserWaitlistStatus(docSnap.data().status || "pending");
+    }
+  });
+  return () => unsub();
+}, [effectiveUserId, db, appId]);
   // 👉 WORKSPACE BOOTSTRAPPER: Finds or creates your home hub
   useEffect(() => {
     if (!effectiveUserId || !db) return;
@@ -8472,12 +8472,13 @@ const App = () => {
   if (showSubscription)
     return <SubscriptionModal onClose={() => setShowSubscription(false)} />;
   if (showLoginModal)
-    return (
-      <LoginModal
-        onClose={() => setShowLoginModal(false)}
-        onLogin={handleLogin}
-      />
-    );
+  return (
+    <LoginModal
+      appId={appId}
+      onClose={() => setShowLoginModal(false)}
+      onLogin={handleLogin}
+    />
+  );
   
   // Lock down app access for unauthenticated visitors
   if (!isDemoAuthenticated) {
@@ -10539,6 +10540,8 @@ const App = () => {
 
       {/* Onboarding Modal Call with Active Handlers */}
       <OnboardingModal
+        appId={appId}
+        userId={effectiveUserId || "guest"}
         isOpen={showOnboarding}
         onClose={() => {
           setShowOnboarding(false);
